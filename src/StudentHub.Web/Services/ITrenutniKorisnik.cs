@@ -3,11 +3,7 @@ using StudentHub.Web.Models;
 namespace StudentHub.Web.Services;
 
 /// <summary>
-/// Tko je trenutno prijavljen korisnik.
-///
-/// PRIVREMENO: prijava (TIM4-137) jos nije gotova, pa implementacija cuva
-/// odabranog korisnika u sessionu. Kad prijava bude spojena, zamjenjuje se
-/// samo registracija u Program.cs - kod koji ovo sucelje koristi ostaje isti.
+/// Tko je trenutno prijavljen korisnik. Implementacija: ClaimsTrenutniKorisnik (cita prijavni cookie).
 /// </summary>
 public interface ITrenutniKorisnik
 {
@@ -18,11 +14,4 @@ public interface ITrenutniKorisnik
 
     /// <summary>Cijeli zapis korisnika, ili null ako nitko nije prijavljen.</summary>
     Task<Korisnik?> DohvatiAsync();
-}
-
-/// <summary>Privremeni dodatak: rucni odabir korisnika dok prijava ne proradi.</summary>
-public interface IDemoPrijava
-{
-    void Prijavi(int korisnikId);
-    void Odjavi();
 }
