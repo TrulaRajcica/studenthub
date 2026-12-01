@@ -47,6 +47,39 @@ namespace StudentHub.Web.Migrations
                     b.ToTable("ClanoviTima");
                 });
 
+            modelBuilder.Entity("StudentHub.Web.Models.DemoMaterijal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NazivDatoteke")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Redoslijed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tip")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId");
+
+                    b.ToTable("Materijali");
+                });
+
             modelBuilder.Entity("StudentHub.Web.Models.Feedback", b =>
                 {
                     b.Property<int>("Id")
@@ -307,6 +340,9 @@ namespace StudentHub.Web.Migrations
                     b.Property<bool>("JeObjavljen")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("JeObrisan")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("KategorijaId")
                         .HasColumnType("INTEGER");
 
@@ -355,6 +391,21 @@ namespace StudentHub.Web.Migrations
                     b.ToTable("ProjektTagovi");
                 });
 
+            modelBuilder.Entity("StudentHub.Web.Models.ProjektTehnologija", b =>
+                {
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TehnologijaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ProjektId", "TehnologijaId");
+
+                    b.HasIndex("TehnologijaId");
+
+                    b.ToTable("ProjektTehnologije");
+                });
+
             modelBuilder.Entity("StudentHub.Web.Models.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -372,6 +423,25 @@ namespace StudentHub.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("Tagovi");
+                });
+
+            modelBuilder.Entity("StudentHub.Web.Models.Tehnologija", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Naziv")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Naziv")
+                        .IsUnique();
+
+                    b.ToTable("Tehnologije");
                 });
 
             modelBuilder.Entity("StudentHub.Web.Models.Vjestina", b =>
@@ -408,6 +478,17 @@ namespace StudentHub.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Korisnik");
+
+                    b.Navigation("Projekt");
+                });
+
+            modelBuilder.Entity("StudentHub.Web.Models.DemoMaterijal", b =>
+                {
+                    b.HasOne("StudentHub.Web.Models.Projekt", "Projekt")
+                        .WithMany("Materijali")
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Projekt");
                 });
@@ -556,6 +637,25 @@ namespace StudentHub.Web.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("StudentHub.Web.Models.ProjektTehnologija", b =>
+                {
+                    b.HasOne("StudentHub.Web.Models.Projekt", "Projekt")
+                        .WithMany("Tehnologije")
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StudentHub.Web.Models.Tehnologija", "Tehnologija")
+                        .WithMany("Projekti")
+                        .HasForeignKey("TehnologijaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Projekt");
+
+                    b.Navigation("Tehnologija");
+                });
+
             modelBuilder.Entity("StudentHub.Web.Models.Feedback", b =>
                 {
                     b.Navigation("Odgovori");
@@ -590,14 +690,23 @@ namespace StudentHub.Web.Migrations
                 {
                     b.Navigation("Feedbackovi");
 
+                    b.Navigation("Materijali");
+
                     b.Navigation("Oglasi");
 
                     b.Navigation("Tagovi");
+
+                    b.Navigation("Tehnologije");
 
                     b.Navigation("Tim");
                 });
 
             modelBuilder.Entity("StudentHub.Web.Models.Tag", b =>
+                {
+                    b.Navigation("Projekti");
+                });
+
+            modelBuilder.Entity("StudentHub.Web.Models.Tehnologija", b =>
                 {
                     b.Navigation("Projekti");
                 });

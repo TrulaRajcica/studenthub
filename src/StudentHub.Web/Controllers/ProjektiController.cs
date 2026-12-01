@@ -20,17 +20,34 @@ public class ProjektiController : Controller
     }
 
     // GET /Projekti
-    public async Task<IActionResult> Index()
+    /// <summary>Broj projekata po stranici (TIM4-193). Namjerno malo da se stranicenje vidi i na malom skupu podataka.</summary>
+    private const int PoStranici = 3;
+
+    public async Task<IActionResult> Index(int stranica = 1)
     {
-        var projekti = await _db.Projekti
+        if (stranica < 1) stranica = 1;
+
+        var upit = _db.Projekti
             .AsNoTracking()
-            .Where(p => p.JeObjavljen)              // skice se ne prikazuju javno
+            .Where(p => p.JeObjavljen && !p.JeObrisan);   // ni skice ni obrisani projekti
+
+        var ukupno = await upit.CountAsync();
+        var zadnja = Math.Max(1, (int)Math.Ceiling(ukupno / (double)PoStranici));
+        if (stranica > zadnja) stranica = zadnja;
+
+        var projekti = await upit
             .Include(p => p.Vlasnik)
             .Include(p => p.Kategorija)
             .Include(p => p.Tagovi).ThenInclude(pt => pt.Tag)
             .OrderByDescending(p => p.DatumObjave)
             .ThenByDescending(p => p.Id)   // DatumObjave je nullable, Id jamci stabilan redoslijed
+            .Skip((stranica - 1) * PoStranici)
+            .Take(PoStranici)
             .ToListAsync();
+
+        ViewData["Stranica"] = stranica;
+        ViewData["ZadnjaStranica"] = zadnja;
+        ViewData["Ukupno"] = ukupno;
 
         return View(projekti);
     }
@@ -42,7 +59,9 @@ public class ProjektiController : Controller
             .Include(p => p.Vlasnik)
             .Include(p => p.Kategorija)
             .Include(p => p.Tagovi).ThenInclude(pt => pt.Tag)
-            .FirstOrDefaultAsync(p => p.Id == id);
+            .Include(p => p.Tehnologije).ThenInclude(pt => pt.Tehnologija)
+            .Include(p => p.Materijali.OrderBy(m => m.Redoslijed))
+            .FirstOrDefaultAsync(p => p.Id == id && !p.JeObrisan);
 
         if (projekt is null)
             return NotFound();

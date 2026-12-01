@@ -20,6 +20,9 @@ public class StudentHubDbContext : DbContext
     public DbSet<OglasVjestina> OglasVjestine => Set<OglasVjestina>();
     public DbSet<Ponuda> Ponude => Set<Ponuda>();
     public DbSet<ClanTima> ClanoviTima => Set<ClanTima>();
+    public DbSet<Tehnologija> Tehnologije => Set<Tehnologija>();
+    public DbSet<ProjektTehnologija> ProjektTehnologije => Set<ProjektTehnologija>();
+    public DbSet<DemoMaterijal> Materijali => Set<DemoMaterijal>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -28,6 +31,7 @@ public class StudentHubDbContext : DbContext
         b.Entity<Vjestina>().HasIndex(v => v.Naziv).IsUnique();
         b.Entity<Kategorija>().HasIndex(k => k.Naziv).IsUnique();
         b.Entity<Tag>().HasIndex(t => t.Naziv).IsUnique();
+        b.Entity<Tehnologija>().HasIndex(t => t.Naziv).IsUnique();
 
         // jedan korisnik = jedan feedback po projektu
         b.Entity<Feedback>().HasIndex(f => new { f.ProjektId, f.AutorId }).IsUnique();
@@ -42,6 +46,12 @@ public class StudentHubDbContext : DbContext
         b.Entity<KorisnikVjestina>().HasKey(x => new { x.KorisnikId, x.VjestinaId });
         b.Entity<ProjektTag>().HasKey(x => new { x.ProjektId, x.TagId });
         b.Entity<OglasVjestina>().HasKey(x => new { x.OglasId, x.VjestinaId });
+        b.Entity<ProjektTehnologija>().HasKey(x => new { x.ProjektId, x.TehnologijaId });
+
+        b.Entity<DemoMaterijal>()
+            .HasOne(m => m.Projekt).WithMany(p => p.Materijali)
+            .HasForeignKey(m => m.ProjektId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<DemoMaterijal>().Property(m => m.Tip).HasConversion<string>().HasMaxLength(20);
 
         // --- ponasanje pri brisanju ---
         b.Entity<Projekt>()

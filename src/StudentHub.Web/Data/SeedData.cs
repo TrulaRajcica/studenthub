@@ -28,6 +28,10 @@ public static class SeedData
                         .Select(n => new Tag { Naziv = n }).ToArray();
         db.Tagovi.AddRange(tagovi);
 
+        var tehnologije = new[] { "ASP.NET Core", "Entity Framework", "SQLite", "React", "Flutter", "Pandas" }
+                        .Select(n => new Tehnologija { Naziv = n }).ToArray();
+        db.Tehnologije.AddRange(tehnologije);
+
         var vjestine = new[] { "Backend", "Frontend", "Baze podataka", "UI dizajn" }
                         .Select(n => new Vjestina { Naziv = n }).ToArray();
         db.Vjestine.AddRange(vjestine);
@@ -44,6 +48,42 @@ public static class SeedData
         };
         db.Projekti.AddRange(projekti);
         db.SaveChanges();
+
+        // tehnologije projekta (TIM4-143): 0 ASP.NET Core, 1 EF, 2 SQLite, 3 React, 4 Flutter, 5 Pandas
+        var tehVeze = new (int Projekt, int[] Teh)[]
+        {
+            (0, new[] { 0, 1, 2 }),
+            (1, new[] { 4 }),
+            (2, new[] { 5 }),
+            (3, new[] { 0, 1 }),
+            (4, new[] { 3, 0 }),
+            (5, new[] { 4 }),
+        };
+        foreach (var v in tehVeze)
+            foreach (var t in v.Teh)
+                db.ProjektTehnologije.Add(new ProjektTehnologija { Projekt = projekti[v.Projekt], Tehnologija = tehnologije[t] });
+
+        // demonstracijski materijali (TIM4-143)
+        var materijali = new (int Projekt, TipMaterijala Tip, string Url, string? Naziv)[]
+        {
+            (0, TipMaterijala.Slika,        "/materijali/rezervacije-pocetna.png", "pocetna-stranica.png"),
+            (0, TipMaterijala.Repozitorij,  "https://github.com/primjer/rezervacije", null),
+            (1, TipMaterijala.Video,        "/materijali/ucenje-demo.mp4",          "demo-snimka.mp4"),
+            (2, TipMaterijala.Pdf,          "/materijali/analiza-prometa.pdf",      "dokumentacija.pdf"),
+            (2, TipMaterijala.Slika,        "/materijali/analiza-graf.png",         "vizualizacija.png"),
+            (3, TipMaterijala.Repozitorij,  "https://github.com/primjer/raspored",  null),
+            (4, TipMaterijala.Slika,        "/materijali/webshop-kosarica.png",     "kosarica.png"),
+        };
+        var redoslijed = new Dictionary<int,int>();
+        foreach (var m in materijali)
+        {
+            redoslijed[m.Projekt] = redoslijed.GetValueOrDefault(m.Projekt) + 1;
+            db.Materijali.Add(new DemoMaterijal
+            {
+                Projekt = projekti[m.Projekt], Tip = m.Tip, Url = m.Url,
+                NazivDatoteke = m.Naziv, Redoslijed = redoslijed[m.Projekt]
+            });
+        }
 
         // povezivanje projekata s tagovima (tagovi: 0 Java, 1 C#, 2 React, 3 Python, 4 SQL, 5 Flutter)
         var veze = new (int Projekt, int[] Tagovi)[]

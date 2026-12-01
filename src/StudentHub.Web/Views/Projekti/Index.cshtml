@@ -8,7 +8,7 @@
         <h1 class="mb-1">Projekti</h1>
         <p class="text-muted mb-0">Pregledaj radove drugih studenata i pronađi inspiraciju.</p>
     </div>
-    <span class="text-muted small">@Model.Count() objavljenih projekata</span>
+    <span class="text-muted small">@ViewData["Ukupno"] objavljenih projekata</span>
 </div>
 
 <hr class="mb-4" />
@@ -79,4 +79,29 @@ else
             </div>
         }
     </div>
+}
+
+@{
+    var stranica = (int)(ViewData["Stranica"] ?? 1);
+    var zadnja = (int)(ViewData["ZadnjaStranica"] ?? 1);
+}
+@if (zadnja > 1)
+{
+    <nav aria-label="Straničenje projekata" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(stranica <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-stranica="@(stranica - 1)">Prethodna</a>
+            </li>
+            @for (var i = 1; i <= zadnja; i++)
+            {
+                <li class="page-item @(i == stranica ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-stranica="@i">@i</a>
+                </li>
+            }
+            <li class="page-item @(stranica >= zadnja ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-stranica="@(stranica + 1)">Sljedeća</a>
+            </li>
+        </ul>
+        <p class="text-center text-muted small">Stranica @stranica od @zadnja</p>
+    </nav>
 }
