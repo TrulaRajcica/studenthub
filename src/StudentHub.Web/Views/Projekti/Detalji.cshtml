@@ -41,9 +41,12 @@
             </div>
         }
 
-        @* TIM4-41 / TIM4-187: kad se Tinova grana spoji u main, feedback se ukljucuje ovdje:
-           @await Html.PartialAsync("_FeedbackSekcija", feedbackVm)
-           gdje feedbackVm dolazi iz FeedbackServis.DohvatiZaProjektAsync(Model.Id, ...). *@
+        @* TIM4-41 / TIM4-187: feedback na stranici projekta *@
+        @if (ViewData["Feedback"] is StudentHub.Web.Models.ViewModels.FeedbackProjektaVm feedbackVm)
+        {
+            <hr class="my-4" />
+            <partial name="_FeedbackSekcija" model="feedbackVm" />
+        }
     </div>
 
     <aside class="col-lg-4">

@@ -25,10 +25,16 @@ public class FeedbackController : Controller
     // GET /Feedback/Projekt/5?ocjena=4
     public async Task<IActionResult> Projekt(int id, int? ocjena)
     {
+        // Stranica projekta je sada /Projekti/Detalji/{id} (TIM4-187).
+        // Ova ruta ostaje da stare poveznice ne puknu.
+        return RedirectToActionPermanent("Detalji", "Projekti", new { id, ocjena });
+
+#pragma warning disable CS0162
         var vm = await _servis.DohvatiZaProjektAsync(id, _korisnik.Id, ocjena);
         if (vm is null) return NotFound();
 
         return View(vm);
+#pragma warning restore CS0162
     }
 
     // POST /Feedback/Objavi
@@ -37,7 +43,7 @@ public class FeedbackController : Controller
     public async Task<IActionResult> Objavi(UnosFeedbackaVm unos)
     {
         if (_korisnik.Id is not int autorId)
-            return RedirectToAction(nameof(Projekt), new { id = unos.ProjektId });
+            return RedirectToAction("Detalji", "Projekti", new { id = unos.ProjektId });
 
         if (ModelState.IsValid)
         {
@@ -46,7 +52,7 @@ public class FeedbackController : Controller
             if (rezultat.Uspjeh)
             {
                 TempData["Poruka"] = "Komentar je objavljen.";
-                return RedirectToAction(nameof(Projekt), new { id = unos.ProjektId });
+                return RedirectToAction("Detalji", "Projekti", new { id = unos.ProjektId });
             }
 
             ModelState.AddModelError(string.Empty, rezultat.Greska!);

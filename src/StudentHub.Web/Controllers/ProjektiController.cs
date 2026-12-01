@@ -2,14 +2,22 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Models;
+using StudentHub.Web.Services;
 
 namespace StudentHub.Web.Controllers;
 
 public class ProjektiController : Controller
 {
     private readonly StudentHubDbContext _db;
+    private readonly FeedbackServis _feedback;
+    private readonly ITrenutniKorisnik _korisnik;
 
-    public ProjektiController(StudentHubDbContext db) => _db = db;
+    public ProjektiController(StudentHubDbContext db, FeedbackServis feedback, ITrenutniKorisnik korisnik)
+    {
+        _db = db;
+        _feedback = feedback;
+        _korisnik = korisnik;
+    }
 
     // GET /Projekti
     public async Task<IActionResult> Index()
@@ -28,7 +36,7 @@ public class ProjektiController : Controller
     }
 
     // GET /Projekti/Detalji/5
-    public async Task<IActionResult> Detalji(int id)
+    public async Task<IActionResult> Detalji(int id, int? ocjena)
     {
         var projekt = await _db.Projekti
             .Include(p => p.Vlasnik)
@@ -51,6 +59,10 @@ public class ProjektiController : Controller
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.BrojPregleda, p => p.BrojPregleda + 1));
 
         projekt.BrojPregleda += 1;   // da se povecanje odmah vidi na stranici
+
+        // TIM4-187, TIM4-168: feedback se prikazuje na samoj stranici projekta,
+        // ne na zasebnoj ruti. Partiali dolaze iz TIM4-41.
+        ViewData["Feedback"] = await _feedback.DohvatiZaProjektAsync(id, _korisnik.Id, ocjena);
 
         return View(projekt);
     }
