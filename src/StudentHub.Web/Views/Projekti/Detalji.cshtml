@@ -41,6 +41,46 @@
             </div>
         }
 
+        @if (Model.Tehnologije.Any())
+        {
+            <h2 class="h6 text-muted mt-4">Tehnologije</h2>
+            <div>
+                @foreach (var pt in Model.Tehnologije)
+                {
+                    <span class="badge rounded-pill bg-secondary-subtle text-dark border me-1">@pt.Tehnologija?.Naziv</span>
+                }
+            </div>
+        }
+
+        @* TIM4-143: demonstracijski materijali *@
+        <h2 class="h6 text-muted mt-4">Demonstracija</h2>
+        @if (!Model.Materijali.Any())
+        {
+            <p class="text-muted small">Autor još nije dodao demonstracijske materijale.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled">
+                @foreach (var m in Model.Materijali)
+                {
+                    var (ikona, opis) = m.Tip switch
+                    {
+                        StudentHub.Web.Models.TipMaterijala.Slika       => ("🖼", "Slika"),
+                        StudentHub.Web.Models.TipMaterijala.Video       => ("🎬", "Videozapis"),
+                        StudentHub.Web.Models.TipMaterijala.Pdf         => ("📄", "PDF dokument"),
+                        _                                               => ("🔗", "Repozitorij")
+                    };
+                    <li class="border rounded p-2 mb-2 d-flex align-items-center gap-2">
+                        <span aria-hidden="true">@ikona</span>
+                        <div class="flex-grow-1">
+                            <a href="@m.Url" class="text-decoration-none">@(m.NazivDatoteke ?? m.Url)</a>
+                            <div class="text-muted small">@opis</div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+
         @* TIM4-41 / TIM4-187: feedback na stranici projekta *@
         @if (ViewData["Feedback"] is StudentHub.Web.Models.ViewModels.FeedbackProjektaVm feedbackVm)
         {

@@ -28,7 +28,12 @@ public class Projekt
     public decimal? ProsjecnaOcjena { get; set; }
     public int BrojOcjena { get; set; }
 
+    /// <summary>Soft delete: obrisani projekti se nigdje ne prikazuju (TIM4-186).</summary>
+    public bool JeObrisan { get; set; }
+
     public ICollection<ProjektTag> Tagovi { get; set; } = new List<ProjektTag>();
+    public ICollection<ProjektTehnologija> Tehnologije { get; set; } = new List<ProjektTehnologija>();
+    public ICollection<DemoMaterijal> Materijali { get; set; } = new List<DemoMaterijal>();
     public ICollection<Feedback> Feedbackovi { get; set; } = new List<Feedback>();
     public ICollection<Oglas> Oglasi { get; set; } = new List<Oglas>();
     public ICollection<ClanTima> Tim { get; set; } = new List<ClanTima>();
