@@ -12,16 +12,19 @@ public class ProjektiController : Controller
     private readonly FeedbackServis _feedback;
     private readonly ITrenutniKorisnik _korisnik;
 
-    public ProjektiController(StudentHubDbContext db, FeedbackServis feedback, ITrenutniKorisnik korisnik)
+    /// <summary>Broj projekata po stranici (TIM4-193), iz appsettings.json -> Projekti:PoStranici.</summary>
+    private readonly int _poStranici;
+
+    public ProjektiController(StudentHubDbContext db, FeedbackServis feedback,
+                              ITrenutniKorisnik korisnik, IConfiguration konfiguracija)
     {
         _db = db;
         _feedback = feedback;
         _korisnik = korisnik;
+        _poStranici = Math.Max(1, konfiguracija.GetValue("Projekti:PoStranici", 12));
     }
 
     // GET /Projekti
-    /// <summary>Broj projekata po stranici (TIM4-193). Namjerno malo da se stranicenje vidi i na malom skupu podataka.</summary>
-    private const int PoStranici = 3;
 
     public async Task<IActionResult> Index(int stranica = 1)
     {
@@ -32,7 +35,7 @@ public class ProjektiController : Controller
             .Where(p => p.JeObjavljen && !p.JeObrisan);   // ni skice ni obrisani projekti
 
         var ukupno = await upit.CountAsync();
-        var zadnja = Math.Max(1, (int)Math.Ceiling(ukupno / (double)PoStranici));
+        var zadnja = Math.Max(1, (int)Math.Ceiling(ukupno / (double)_poStranici));
         if (stranica > zadnja) stranica = zadnja;
 
         var projekti = await upit
@@ -41,8 +44,8 @@ public class ProjektiController : Controller
             .Include(p => p.Tagovi).ThenInclude(pt => pt.Tag)
             .OrderByDescending(p => p.DatumObjave)
             .ThenByDescending(p => p.Id)   // DatumObjave je nullable, Id jamci stabilan redoslijed
-            .Skip((stranica - 1) * PoStranici)
-            .Take(PoStranici)
+            .Skip((stranica - 1) * _poStranici)
+            .Take(_poStranici)
             .ToListAsync();
 
         ViewData["Stranica"] = stranica;
