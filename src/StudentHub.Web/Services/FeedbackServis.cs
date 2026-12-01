@@ -43,6 +43,10 @@ public class FeedbackServis
             return Rezultat.Problem("Projekt ne postoji.");
         if (!projekt.JeObjavljen)
             return Rezultat.Problem("Projekt nije objavljen pa se na njega ne moze ostaviti feedback.");
+        // Stranica obrisanog projekta vraca 404, ali POST na /Feedback/Objavi ide izravno ovamo,
+        // pa se i ovdje mora odbiti (TIM4-186).
+        if (projekt.JeObrisan)
+            return Rezultat.Problem("Projekt je obrisan pa se na njega ne moze ostaviti feedback.");
         if (projekt.VlasnikId == autorId)
             return Rezultat.Problem("Na vlastiti projekt ne mozes ostaviti ocjenu.");
 
