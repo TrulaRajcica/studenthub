@@ -1,0 +1,41 @@
+@model StudentHub.Web.ViewModels.PrijavaViewModel
+@{
+    ViewData["Title"] = "Prijava";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <h1 class="mb-1">Prijava</h1>
+        <p class="text-muted">Prijavi se e-mailom i lozinkom.</p>
+        <hr class="mb-4" />
+
+        <form asp-action="Prijava" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            @* Opca greška (pogrešan e-mail ili lozinka) - ne otkriva koje je od dvoje krivo *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Lozinka" class="form-label"></label>
+                <input asp-for="Lozinka" class="form-control" type="password" autocomplete="current-password" />
+                <span asp-validation-for="Lozinka" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Prijavi se</button>
+        </form>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+            Nemaš račun? <a asp-action="Registracija">Registriraj se</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

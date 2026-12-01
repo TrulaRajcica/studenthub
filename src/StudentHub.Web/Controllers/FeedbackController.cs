@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using StudentHub.Web.Data;
 using StudentHub.Web.Models.ViewModels;
 using StudentHub.Web.Services;
 
@@ -15,21 +13,13 @@ namespace StudentHub.Web.Controllers;
 /// </summary>
 public class FeedbackController : Controller
 {
-    private readonly StudentHubDbContext _db;
     private readonly FeedbackServis _servis;
     private readonly ITrenutniKorisnik _korisnik;
-    private readonly IDemoPrijava _demoPrijava;
 
-    public FeedbackController(
-        StudentHubDbContext db,
-        FeedbackServis servis,
-        ITrenutniKorisnik korisnik,
-        IDemoPrijava demoPrijava)
+    public FeedbackController(FeedbackServis servis, ITrenutniKorisnik korisnik)
     {
-        _db = db;
         _servis = servis;
         _korisnik = korisnik;
-        _demoPrijava = demoPrijava;
     }
 
     // GET /Feedback/Projekt/5?ocjena=4
@@ -38,7 +28,6 @@ public class FeedbackController : Controller
         var vm = await _servis.DohvatiZaProjektAsync(id, _korisnik.Id, ocjena);
         if (vm is null) return NotFound();
 
-        await PripremiDemoPrijavuAsync();
         return View(vm);
     }
 
@@ -68,31 +57,6 @@ public class FeedbackController : Controller
         if (vm is null) return NotFound();
 
         vm.Obrazac = unos;
-        await PripremiDemoPrijavuAsync();
         return View(nameof(Projekt), vm);
-    }
-
-    // --- PRIVREMENO: rucni odabir korisnika dok prijava (TIM4-137) nije gotova ---
-
-    // POST /Feedback/DemoPrijava
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult DemoPrijava(int korisnikId, int projektId)
-    {
-        if (korisnikId > 0) _demoPrijava.Prijavi(korisnikId);
-        else _demoPrijava.Odjavi();
-
-        return RedirectToAction(nameof(Projekt), new { id = projektId });
-    }
-
-    private async Task PripremiDemoPrijavuAsync()
-    {
-        ViewBag.Korisnici = await _db.Korisnici
-            .AsNoTracking()
-            .OrderBy(k => k.Ime)
-            .Select(k => new { k.Id, Ime = k.Ime + " " + k.Prezime })
-            .ToListAsync();
-
-        ViewBag.TrenutniKorisnikId = _korisnik.Id ?? 0;
     }
 }
