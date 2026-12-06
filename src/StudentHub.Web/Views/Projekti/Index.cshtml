@@ -8,7 +8,13 @@
         <h1 class="mb-1">Projekti</h1>
         <p class="text-muted mb-0">Pregledaj radove drugih studenata i pronađi inspiraciju.</p>
     </div>
-    <span class="text-muted small">@ViewData["Ukupno"] objavljenih projekata</span>
+    <div class="text-end">
+        <span class="text-muted small d-block mb-2">@ViewData["Ukupno"] objavljenih projekata</span>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-action="Novi" class="btn btn-primary btn-sm">+ Novi projekt</a>
+        }
+    </div>
 </div>
 
 <hr class="mb-4" />
