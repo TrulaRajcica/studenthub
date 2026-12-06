@@ -1,0 +1,95 @@
+@model StudentHub.Web.Models.Projekt
+@{
+    ViewData["Title"] = "Materijali – " + Model.Naziv;
+}
+
+<div class="d-flex justify-content-between align-items-end mb-1">
+    <div>
+        <h1 class="h3 mb-1">Demonstracijski materijali</h1>
+        <p class="text-muted mb-0">@Model.Naziv</p>
+    </div>
+    <a asp-controller="Projekti" asp-action="MojiProjekti" class="btn btn-outline-secondary btn-sm">Natrag na moje projekte</a>
+</div>
+
+<hr class="mb-4" />
+
+@if (TempData["Poruka"] is string poruka)
+{
+    <div class="alert alert-success">@poruka</div>
+}
+@if (TempData["Greska"] is string greska)
+{
+    <div class="alert alert-danger">@greska</div>
+}
+
+@if (Model.JeObjavljen && !Model.Materijali.Any())
+{
+    <div class="alert alert-warning">
+        Projekt je objavljen bez demonstracijskih materijala. To je dopušteno, ali uz materijale
+        dobit ćeš puno konkretniji feedback.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h6 text-muted">Dodani materijali</h2>
+
+        @if (!Model.Materijali.Any())
+        {
+            <div class="alert alert-light border text-center py-4">
+                <p class="mb-0 text-muted">Još nema materijala.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="list-unstyled">
+                @foreach (var m in Model.Materijali)
+                {
+                    var (ikona, opisTipa) = m.Tip switch
+                    {
+                        StudentHub.Web.Models.TipMaterijala.Slika => ("🖼", "Slika"),
+                        StudentHub.Web.Models.TipMaterijala.Video => ("🎬", "Videozapis"),
+                        StudentHub.Web.Models.TipMaterijala.Pdf   => ("📄", "PDF dokument"),
+                        _                                         => ("🔗", "Repozitorij")
+                    };
+                    <li class="border rounded p-2 mb-2 d-flex align-items-center gap-2">
+                        <span aria-hidden="true">@ikona</span>
+                        <div class="flex-grow-1">
+                            <a href="@m.Url" class="text-decoration-none" target="_blank" rel="noopener">@(m.NazivDatoteke ?? m.Url)</a>
+                            <div class="text-muted small">@opisTipa</div>
+                        </div>
+                        <form asp-action="Obrisi" asp-route-materijalId="@m.Id" asp-route-projektId="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Obriši</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Dodaj datoteku</h2>
+                <form asp-action="DodajDatoteku" asp-route-projektId="@Model.Id" method="post" enctype="multipart/form-data">
+                    <input type="file" name="datoteka" class="form-control mb-2"
+                           accept=".png,.jpg,.jpeg,.mp4,.pdf" required />
+                    <div class="form-text mb-2">PNG, JPG, MP4 ili PDF, najviše 50 MB po datoteci.</div>
+                    <button type="submit" class="btn btn-primary btn-sm">Uploadaj</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Dodaj poveznicu na repozitorij</h2>
+                <form asp-action="DodajPoveznicu" asp-route-projektId="@Model.Id" method="post">
+                    <input type="url" name="poveznica" class="form-control mb-2"
+                           placeholder="https://github.com/korisnik/projekt" required />
+                    <input type="text" name="opis" class="form-control mb-2" placeholder="Opis (nije obavezan)" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Dodaj poveznicu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
