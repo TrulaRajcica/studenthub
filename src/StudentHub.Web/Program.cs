@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Services;
+using StudentHub.Web.Services.Projekti;
+using StudentHub.Web.Services.Projekti.Pravila;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,18 @@ builder.Services.AddControllersWithViews();
 var conn = builder.Configuration.GetConnectionString("Default")
            ?? "Data Source=studenthub.db";
 builder.Services.AddDbContext<StudentHubDbContext>(o => o.UseSqlite(conn));
+
+// --- projekti (TIM4-7) ---
+// Pravila se registriraju kao kolekcija: novo pravilo = nova klasa + jedan redak ovdje,
+// ProjektServis se ne mijenja (OCP).
+builder.Services.AddScoped<IPraviloProjekta, NazivJeObavezan>();
+builder.Services.AddScoped<IPraviloProjekta, OpisJeObavezan>();
+builder.Services.AddScoped<IPraviloProjekta, KategorijaMoraPostojati>();
+builder.Services.AddScoped<IPraviloProjekta, NazivJeJedinstvenPoVlasniku>();
+
+builder.Services.AddScoped<ProjektServis>();
+builder.Services.AddScoped<IProjektCitanje>(sp => sp.GetRequiredService<ProjektServis>());
+builder.Services.AddScoped<IProjektPisanje>(sp => sp.GetRequiredService<ProjektServis>());
 
 // --- feedback na projektima (TIM4-41, TIM4-187) ---
 builder.Services.AddScoped<FeedbackServis>();
