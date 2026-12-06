@@ -114,6 +114,7 @@ public class ProjektiController : Controller
             .AsNoTracking()
             .Where(p => p.VlasnikId == vlasnikId && !p.JeObrisan)
             .Include(p => p.Kategorija)
+            .Include(p => p.Materijali)
             .OrderByDescending(p => p.DatumKreiranja)
             .ToListAsync();
 

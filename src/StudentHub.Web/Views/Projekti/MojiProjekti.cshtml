@@ -28,6 +28,7 @@ else
                 <th>Naziv</th>
                 <th>Kategorija</th>
                 <th>Vidljivost</th>
+                <th>Materijali</th>
                 <th class="text-end">Pregledi</th>
                 <th></th>
             </tr>
@@ -51,12 +52,28 @@ else
                         <span class="badge bg-secondary">Skica</span>
                     }
                 </td>
+                <td>
+                    @if (projekt.Materijali.Any())
+                    {
+                        <span class="badge bg-light text-dark">@projekt.Materijali.Count</span>
+                    }
+                    else if (projekt.JeObjavljen)
+                    {
+                        <span class="badge bg-warning text-dark" title="Objavljen bez materijala">bez materijala</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">-</span>
+                    }
+                </td>
                 <td class="text-end">@projekt.BrojPregleda</td>
                 <td class="text-end">
                     @if (projekt.JeObjavljen)
                     {
                         <a asp-action="Detalji" asp-route-id="@projekt.Id" class="btn btn-sm btn-outline-primary">Otvori</a>
                     }
+                    <a asp-controller="Materijali" asp-action="Projekt" asp-route-projektId="@projekt.Id"
+                       class="btn btn-sm btn-outline-secondary">Materijali</a>
                 </td>
             </tr>
         }

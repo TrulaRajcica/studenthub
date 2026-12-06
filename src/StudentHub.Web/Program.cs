@@ -4,6 +4,9 @@ using StudentHub.Web.Data;
 using StudentHub.Web.Services;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Pravila;
+using StudentHub.Web.Services.Projekti.Materijali;
+using StudentHub.Web.Services.Pohrana;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +28,13 @@ builder.Services.AddScoped<IPraviloProjekta, NazivJeJedinstvenPoVlasniku>();
 builder.Services.AddScoped<ProjektServis>();
 builder.Services.AddScoped<IProjektCitanje>(sp => sp.GetRequiredService<ProjektServis>());
 builder.Services.AddScoped<IProjektPisanje>(sp => sp.GetRequiredService<ProjektServis>());
+
+// --- demonstracijski materijali (TIM4-61) ---
+// Pohrana je iza sucelja: lokalni disk danas, cloud sutra, bez izmjene servisa (DIP).
+builder.Services.AddScoped<IPohranaDatoteka, LokalnaPohranaDatoteka>();
+builder.Services.AddScoped<IPraviloDatoteke, DopusteniFormati>();
+builder.Services.AddScoped<IPraviloDatoteke, NajvisePedesetMb>();
+builder.Services.AddScoped<IMaterijaliProjekta, MaterijaliServis>();
 
 // --- feedback na projektima (TIM4-41, TIM4-187) ---
 builder.Services.AddScoped<FeedbackServis>();
@@ -77,6 +87,30 @@ if (!app.Environment.IsDevelopment())
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();   // mora biti prije UseAuthorization: prvo utvrdi tko je korisnik, pa tek onda smije li nesto
+// TIM4-61: prevelik upload presrecemo po zaglavlju Content-Length, prije nego
+// se ijedan bajt tijela procita. Tako korisnik dobije jasnu poruku umjesto
+// gole greske 400 koju bi web posluzitelj vratio usred slanja.
+app.Use(async (ctx, next) =>
+{
+    const long granicaZahtjeva = 52L * 1024 * 1024;   // 50 MB datoteka + rezerva za ostatak obrasca
+
+    if (HttpMethods.IsPost(ctx.Request.Method) &&
+        ctx.Request.Path.StartsWithSegments("/Materijali") &&
+        ctx.Request.ContentLength > granicaZahtjeva)
+    {
+        var dijelovi = ctx.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var projektId = dijelovi.Length > 2 && int.TryParse(dijelovi[2], out var id) ? id : 0;
+
+        ctx.RequestServices.GetRequiredService<ITempDataDictionaryFactory>()
+           .GetTempData(ctx)["Greska"] = "Datoteka je prevelika. Dopušteno je najviše 50 MB po datoteci.";
+
+        ctx.Response.Redirect(projektId > 0 ? $"/Materijali/Projekt/{projektId}" : "/Projekti/MojiProjekti");
+        return;
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 
 app.MapControllerRoute(
