@@ -5,6 +5,7 @@ using StudentHub.Web.Services;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Pravila;
 using StudentHub.Web.Services.Projekti.Materijali;
+using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
@@ -28,6 +29,11 @@ builder.Services.AddScoped<IPraviloProjekta, NazivJeJedinstvenPoVlasniku>();
 builder.Services.AddScoped<ProjektServis>();
 builder.Services.AddScoped<IProjektCitanje>(sp => sp.GetRequiredService<ProjektServis>());
 builder.Services.AddScoped<IProjektPisanje>(sp => sp.GetRequiredService<ProjektServis>());
+
+// --- zivotni ciklus projekta: status, vidljivost, brisanje (TIM4-63) ---
+builder.Services.AddScoped<IPraviloStatusa, StatusMoraBitiPoznat>();
+builder.Services.AddScoped<IPraviloStatusa, ArhiviranSeNeVracaUIzradu>();
+builder.Services.AddScoped<IUpravljanjeProjektom, UpravljanjeProjektomServis>();
 
 // --- demonstracijski materijali (TIM4-61) ---
 // Pohrana je iza sucelja: lokalni disk danas, cloud sutra, bez izmjene servisa (DIP).
