@@ -13,6 +13,15 @@
 
 <hr class="mb-4" />
 
+@if (TempData["Poruka"] is string poruka)
+{
+    <div class="alert alert-success">@poruka</div>
+}
+@if (TempData["Greska"] is string greska)
+{
+    <div class="alert alert-danger">@greska</div>
+}
+
 @if (!Model.Any())
 {
     <div class="alert alert-light border text-center py-5">
@@ -28,6 +37,7 @@ else
                 <th>Naziv</th>
                 <th>Kategorija</th>
                 <th>Vidljivost</th>
+                <th>Status</th>
                 <th>Materijali</th>
                 <th class="text-end">Pregledi</th>
                 <th></th>
@@ -53,6 +63,22 @@ else
                     }
                 </td>
                 <td>
+                    <form asp-action="Status" asp-route-id="@projekt.Id" method="post" class="d-flex gap-1">
+                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                            @foreach (var mogucnost in new[]
+                            {
+                                (StudentHub.Web.Models.StatusProjekta.UIzradi,   "U izradi"),
+                                (StudentHub.Web.Models.StatusProjekta.Zavrsen,   "Završen"),
+                                (StudentHub.Web.Models.StatusProjekta.Arhiviran, "Arhiviran")
+                            })
+                            {
+                                <option value="@mogucnost.Item1" selected="@(projekt.Status == mogucnost.Item1)">@mogucnost.Item2</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Spremi</button>
+                    </form>
+                </td>
+                <td>
                     @if (projekt.Materijali.Any())
                     {
                         <span class="badge bg-light text-dark">@projekt.Materijali.Count</span>
@@ -74,6 +100,16 @@ else
                     }
                     <a asp-controller="Materijali" asp-action="Projekt" asp-route-projektId="@projekt.Id"
                        class="btn btn-sm btn-outline-secondary">Materijali</a>
+                    <form asp-action="Vidljivost" asp-route-id="@projekt.Id" method="post" class="d-inline">
+                        <input type="hidden" name="objavljen" value="@((!projekt.JeObjavljen).ToString().ToLowerInvariant())" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @(projekt.JeObjavljen ? "Vrati u skicu" : "Objavi")
+                        </button>
+                    </form>
+                    <form asp-action="Obrisi" asp-route-id="@projekt.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Obrisati projekt @projekt.Naziv? Nestat će sa svih lista.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Obriši</button>
+                    </form>
                 </td>
             </tr>
         }

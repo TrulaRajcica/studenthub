@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
+using StudentHub.Web.Models;
 using StudentHub.Web.Services;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.ViewModels;
@@ -17,6 +18,7 @@ public class ProjektiController : Controller
 {
     private readonly IProjektCitanje _citanje;
     private readonly IProjektPisanje _pisanje;
+    private readonly IUpravljanjeProjektom _upravljanje;
     private readonly FeedbackServis _feedback;
     private readonly ITrenutniKorisnik _korisnik;
     private readonly StudentHubDbContext _db;   // samo za sifrarnik kategorija u obrascu
@@ -25,11 +27,13 @@ public class ProjektiController : Controller
     private readonly int _poStranici;
 
     public ProjektiController(IProjektCitanje citanje, IProjektPisanje pisanje,
+                              IUpravljanjeProjektom upravljanje,
                               FeedbackServis feedback, ITrenutniKorisnik korisnik,
                               StudentHubDbContext db, IConfiguration konfiguracija)
     {
         _citanje = citanje;
         _pisanje = pisanje;
+        _upravljanje = upravljanje;
         _feedback = feedback;
         _korisnik = korisnik;
         _db = db;
@@ -119,6 +123,57 @@ public class ProjektiController : Controller
             .ToListAsync();
 
         return View(moji);
+    }
+
+    // POST /Projekti/Status  (TIM4-63)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Status(int id, StatusProjekta status)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        // vrijednost koja uopce nije status ne smije se tiho pretvoriti u "U izradi"
+        if (!ModelState.IsValid)
+        {
+            TempData["Greska"] = "Nepoznat status projekta.";
+            return RedirectToAction(nameof(MojiProjekti));
+        }
+
+        var rezultat = await _upravljanje.PromijeniStatusAsync(id, vlasnikId, status);
+        return NatragNaMoje(rezultat, "Status projekta je promijenjen.");
+    }
+
+    // POST /Projekti/Vidljivost  (TIM4-63)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Vidljivost(int id, bool objavljen)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var rezultat = await _upravljanje.PostaviVidljivostAsync(id, vlasnikId, objavljen);
+        return NatragNaMoje(rezultat, objavljen ? "Projekt je objavljen." : "Projekt je vraćen u skicu.");
+    }
+
+    // POST /Projekti/Obrisi  (TIM4-63)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Obrisi(int id)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var rezultat = await _upravljanje.ObrisiAsync(id, vlasnikId);
+        return NatragNaMoje(rezultat, "Projekt je obrisan i više nije vidljiv drugima.");
+    }
+
+    private IActionResult NatragNaMoje(RezultatProjekta rezultat, string porukaUspjeha)
+    {
+        if (rezultat.Uspjeh) TempData["Poruka"] = porukaUspjeha;
+        else                 TempData["Greska"] = rezultat.Greska;
+
+        return RedirectToAction(nameof(MojiProjekti));
     }
 
     private async Task<IEnumerable<SelectListItem>> KategorijeAsync() =>
