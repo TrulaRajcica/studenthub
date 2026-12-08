@@ -74,6 +74,27 @@ docs/                      dijagrami i dokumentacija
 
 ---
 
+## Obnova zaboravljene lozinke i e-mail
+
+Na prijavi postoji poveznica „Zaboravljena lozinka?". Korisnik upiše e-mail, a ako račun postoji, dobiva
+poveznicu koja vrijedi 60 minuta i može se iskoristiti samo jednom (u bazi se čuva samo SHA-256 sažetak tokena).
+
+**Bez SMTP-a** (lokalni razvoj, demo) poruka se ne šalje nego se zapisuje u log, pa se poveznica pročita iz
+izlaza aplikacije (`dotnet run`, odnosno Logs na Renderu).
+
+**Sa SMTP-om** postavi varijable okoline (lozinku nikad ne upisuj u `appsettings.json` ni u repozitorij):
+
+```bash
+Email__Smtp__Host=smtp.example.com
+Email__Smtp__Port=587
+Email__Smtp__Korisnik=korisnik
+Email__Smtp__Lozinka=...
+Email__Smtp__Posiljatelj=studenthub@example.com
+Obnova__JavniUrl=https://studenthub-qurl.onrender.com   # iz njega se grade poveznice u e-mailu
+```
+
+---
+
 ## Resetiranje baze
 
 Ako baza dođe u neispravno stanje, obriši datoteku i pokreni ponovno:

@@ -1,27 +1,24 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using StudentHub.Web.Data;
-using StudentHub.Web.Models;
-using StudentHub.Web.Services;
 using StudentHub.Web.Services.Racun;
 using StudentHub.Web.ViewModels;
 
 namespace StudentHub.Web.Controllers;
 
-/// <summary>Korisnicki racun: registracija, prijava i odjava.</summary>
+/// <summary>
+/// Korisnicki racun: registracija, prijava i odjava. Kontroler samo prevodi HTTP zahtjev u pozive servisa
+/// i rezultat u odgovor; baza, hashiranje i claimovi su iza sucelja (SRP, DIP). Ranije je ovdje bila sva
+/// ta logika zajedno, pa se kontroler mijenjao zbog svake od njih. Obnova lozinke je u LozinkaController.
+/// </summary>
 public class RacunController : Controller
 {
-    // Hash lozinke koja ne pripada nikome. Koristi se kad e-mail ne postoji u bazi, da provjera lozinke
-    // traje jednako dugo kao i za postojeci e-mail (bcrypt je namjerno spor). Bez ovoga bi se po vremenu
-    // odgovora moglo saznati koji su e-mailovi registrirani.
-    private static readonly string LazniHash = Lozinka.Hash("lozinka-koja-ne-pripada-nikome");
-
-    private readonly StudentHubDbContext _db;
+    private readonly IRegistracija _registracija;
+    private readonly IAutentifikacija _autentifikacija;
     private readonly ISesijaKorisnika _sesija;
 
-    public RacunController(StudentHubDbContext db, ISesijaKorisnika sesija)
+    public RacunController(IRegistracija registracija, IAutentifikacija autentifikacija, ISesijaKorisnika sesija)
     {
-        _db = db;
+        _registracija = registracija;
+        _autentifikacija = autentifikacija;
         _sesija = sesija;
     }
 
@@ -37,34 +34,13 @@ public class RacunController : Controller
         if (!ModelState.IsValid)
             return View(model);   // ime, prezime i e-mail ostaju u obrascu; lozinka se iz sigurnosnih razloga ne vraca
 
-        // SQLite usporeduje tekst osjetljivo na velika/mala slova, pa e-mail uvijek spremamo malim slovima.
-        // Prijava (sljedeci PR) mora raditi istu normalizaciju.
-        var email = model.Email.Trim().ToLowerInvariant();
+        var rezultat = await _registracija.RegistrirajAsync(
+            new PodaciRegistracije(model.Ime, model.Prezime, model.Email, model.Lozinka));
 
-        if (await _db.Korisnici.AnyAsync(k => k.Email == email))
+        if (!rezultat.Uspjeh)
         {
-            ModelState.AddModelError(nameof(model.Email), "Račun s ovom e-mail adresom već postoji.");
-            return View(model);
-        }
-
-        _db.Korisnici.Add(new Korisnik
-        {
-            Ime = model.Ime.Trim(),
-            Prezime = model.Prezime.Trim(),
-            Email = email,
-            LozinkaHash = Lozinka.Hash(model.Lozinka),
-            Uloga = UlogaKorisnika.Student   // uloga se nikad ne uzima iz obrasca
-        });
-
-        try
-        {
-            await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException)
-        {
-            // Dva istovremena zahtjeva s istim e-mailom: provjera iznad ih oba propusti,
-            // a jedinstveni indeks u bazi odbije drugi.
-            ModelState.AddModelError(nameof(model.Email), "Račun s ovom e-mail adresom već postoji.");
+            // Polje je naziv svojstva u obrascu (npr. "Email"), pa se poruka prikazuje uz pravo polje.
+            ModelState.AddModelError(rezultat.Polje ?? string.Empty, rezultat.Greska!);
             return View(model);
         }
 
@@ -91,23 +67,15 @@ public class RacunController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        // isti oblik e-maila kao pri registraciji (trim + mala slova)
-        var email = model.Email.Trim().ToLowerInvariant();
-        var korisnik = await _db.Korisnici.FirstOrDefaultAsync(k => k.Email == email);
-
-        // Lozinku provjeravamo uvijek, cak i kad korisnik ne postoji (vidi LazniHash).
-        var lozinkaTocna = Lozinka.Provjeri(model.Lozinka, korisnik?.LozinkaHash ?? LazniHash);
+        var korisnik = await _autentifikacija.ProvjeriAsync(model.Email, model.Lozinka);
 
         // Ista poruka za nepostojeci e-mail i krivu lozinku, da napadac ne moze pogadati koji e-mailovi postoje.
-        if (korisnik is null || !lozinkaTocna)
+        if (korisnik is null)
         {
             ModelState.AddModelError(string.Empty, "Neispravan e-mail ili lozinka.");
             return View(model);
         }
 
-        // Ovdje ide provjera blokiranog korisnika (kriterij TIM4-137) kad Korisnik dobije polje za blokadu.
-
-        // Sto sve ulazi u sesiju zna ISesijaKorisnika, ne kontroler.
         await _sesija.PrijaviAsync(korisnik);
 
         // returnUrl smije biti samo adresa unutar ove aplikacije (zastita od preusmjeravanja na tuđu stranicu)

@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Provjeri e-mail";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="alert alert-success mt-4">
+            <h1 class="h4">Provjeri e-mail</h1>
+            <p class="mb-2">
+                Ako račun s tom e-mail adresom postoji, poslali smo poveznicu za postavljanje nove lozinke.
+                Poveznica vrijedi ograničeno vrijeme i može se iskoristiti samo jednom.
+            </p>
+            <p class="mb-0 small text-muted">Ne vidiš poruku? Pogledaj i neželjenu poštu.</p>
+        </div>
+        <a asp-controller="Racun" asp-action="Prijava" class="btn btn-outline-primary">Natrag na prijavu</a>
+    </div>
+</div>

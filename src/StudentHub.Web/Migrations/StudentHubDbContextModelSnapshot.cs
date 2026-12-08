@@ -467,6 +467,39 @@ namespace StudentHub.Web.Migrations
                     b.ToTable("Vjestine");
                 });
 
+            modelBuilder.Entity("StudentHub.Web.Models.ZahtjevZaObnovuLozinke", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DatumIsteka")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DatumKoristenja")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DatumKreiranja")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KorisnikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KorisnikId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("ZahtjeviZaObnovuLozinke");
+                });
+
             modelBuilder.Entity("StudentHub.Web.Models.ClanTima", b =>
                 {
                     b.HasOne("StudentHub.Web.Models.Korisnik", "Korisnik")
@@ -658,6 +691,17 @@ namespace StudentHub.Web.Migrations
                     b.Navigation("Projekt");
 
                     b.Navigation("Tehnologija");
+                });
+
+            modelBuilder.Entity("StudentHub.Web.Models.ZahtjevZaObnovuLozinke", b =>
+                {
+                    b.HasOne("StudentHub.Web.Models.Korisnik", "Korisnik")
+                        .WithMany()
+                        .HasForeignKey("KorisnikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Korisnik");
                 });
 
             modelBuilder.Entity("StudentHub.Web.Models.Feedback", b =>

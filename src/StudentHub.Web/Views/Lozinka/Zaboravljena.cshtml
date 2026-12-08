@@ -1,0 +1,33 @@
+@model StudentHub.Web.ViewModels.ZaboravljenaLozinkaViewModel
+@{
+    ViewData["Title"] = "Zaboravljena lozinka";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <h1 class="mb-1">Zaboravljena lozinka</h1>
+        <p class="text-muted">Upiši e-mail adresu svog računa i poslat ćemo ti poveznicu za postavljanje nove lozinke.</p>
+        <hr class="mb-4" />
+
+        <form asp-action="Zaboravljena" method="post">
+            @* Opća greška, npr. kad slanje e-maila nije uspjelo *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Pošalji poveznicu</button>
+        </form>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+            <a asp-controller="Racun" asp-action="Prijava">Natrag na prijavu</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

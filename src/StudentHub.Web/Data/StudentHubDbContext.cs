@@ -23,6 +23,7 @@ public class StudentHubDbContext : DbContext
     public DbSet<Tehnologija> Tehnologije => Set<Tehnologija>();
     public DbSet<ProjektTehnologija> ProjektTehnologije => Set<ProjektTehnologija>();
     public DbSet<DemoMaterijal> Materijali => Set<DemoMaterijal>();
+    public DbSet<ZahtjevZaObnovuLozinke> ZahtjeviZaObnovu => Set<ZahtjevZaObnovuLozinke>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -32,6 +33,12 @@ public class StudentHubDbContext : DbContext
         b.Entity<Kategorija>().HasIndex(k => k.Naziv).IsUnique();
         b.Entity<Tag>().HasIndex(t => t.Naziv).IsUnique();
         b.Entity<Tehnologija>().HasIndex(t => t.Naziv).IsUnique();
+
+        // poveznice za obnovu lozinke (TIM4-188): token se trazi po sazetku, pa mora biti jedinstven
+        b.Entity<ZahtjevZaObnovuLozinke>().HasIndex(z => z.TokenHash).IsUnique();
+        b.Entity<ZahtjevZaObnovuLozinke>()
+            .HasOne(z => z.Korisnik).WithMany()
+            .HasForeignKey(z => z.KorisnikId).OnDelete(DeleteBehavior.Cascade);
 
         // jedan korisnik = jedan feedback po projektu
         b.Entity<Feedback>().HasIndex(f => new { f.ProjektId, f.AutorId }).IsUnique();
