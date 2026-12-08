@@ -19,6 +19,15 @@
     </ol>
 </nav>
 
+@if (TempData["Poruka"] is string poruka)
+{
+    <div class="alert alert-success" role="status">@poruka</div>
+}
+@if (TempData["Greska"] is string greska)
+{
+    <div class="alert alert-danger" role="alert">@greska</div>
+}
+
 <div class="row g-4">
     <div class="col-lg-8">
         <h1 class="mb-2">@Model.Naziv</h1>

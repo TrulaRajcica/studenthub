@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Models;
 using StudentHub.Web.Services;
+using StudentHub.Web.Services.Feedback;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.ViewModels;
 
@@ -19,7 +20,7 @@ public class ProjektiController : Controller
     private readonly IProjektCitanje _citanje;
     private readonly IProjektPisanje _pisanje;
     private readonly IUpravljanjeProjektom _upravljanje;
-    private readonly FeedbackServis _feedback;
+    private readonly IFeedbackCitanje _feedback;   // samo citanje: ovoj stranici pisanje ne treba (ISP)
     private readonly ITrenutniKorisnik _korisnik;
     private readonly StudentHubDbContext _db;   // samo za sifrarnik kategorija u obrascu
 
@@ -28,7 +29,7 @@ public class ProjektiController : Controller
 
     public ProjektiController(IProjektCitanje citanje, IProjektPisanje pisanje,
                               IUpravljanjeProjektom upravljanje,
-                              FeedbackServis feedback, ITrenutniKorisnik korisnik,
+                              IFeedbackCitanje feedback, ITrenutniKorisnik korisnik,
                               StudentHubDbContext db, IConfiguration konfiguracija)
     {
         _citanje = citanje;

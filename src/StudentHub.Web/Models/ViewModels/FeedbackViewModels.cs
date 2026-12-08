@@ -42,6 +42,13 @@ public class FeedbackProjektaVm
     public bool VecOcijenio { get; set; }
     public bool JeVlasnikProjekta { get; set; }
 
+    /// <summary>Tko gleda stranicu, da se uz vlastiti komentar prikazu Uredi i Obrisi (TIM4-144).</summary>
+    public int? TrenutniKorisnikId { get; set; }
+
+    /// <summary>Smije li trenutni korisnik urediti ili obrisati bas ovaj komentar.</summary>
+    public bool SmijeUrediti(Feedback komentar) =>
+        TrenutniKorisnikId.HasValue && komentar.AutorId == TrenutniKorisnikId.Value;
+
     /// <summary>Prazan ili ponovno popunjen obrazac, null kad se obrazac ne smije prikazati.</summary>
     public UnosFeedbackaVm? Obrazac { get; set; }
 
@@ -54,4 +61,22 @@ public class FeedbackProjektaVm
         : JeVlasnikProjekta   ? "Na vlastiti projekt ne mozes ostaviti ocjenu."
         : VecOcijenio         ? "Ovaj projekt si vec ocijenio - jedan feedback po korisniku."
         : null;
+}
+
+
+/// <summary>Podaci obrasca za izmjenu vlastitog komentara (TIM4-144).</summary>
+public class IzmjenaFeedbackaVm
+{
+    public int FeedbackId { get; set; }
+    public int ProjektId { get; set; }
+    public string ProjektNaziv { get; set; } = "";
+
+    [Required(ErrorMessage = "Komentar ne smije biti prazan.")]
+    [MaxLength(2000, ErrorMessage = "Komentar smije imati najvise 2000 znakova.")]
+    [Display(Name = "Komentar")]
+    public string Komentar { get; set; } = "";
+
+    [Range(1, 5, ErrorMessage = "Ocjena mora biti cijeli broj od 1 do 5.")]
+    [Display(Name = "Ocjena")]
+    public int Ocjena { get; set; }
 }

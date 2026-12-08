@@ -60,6 +60,28 @@ else
 
                 <p class="mb-0 mt-2">@komentar.Komentar</p>
 
+                @if (komentar.DatumAzuriranja.HasValue)
+                {
+                    <p class="text-muted small fst-italic mb-0 mt-1">
+                        uređeno @komentar.DatumAzuriranja.Value.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")
+                    </p>
+                }
+
+                @* TIM4-144: vlastiti komentar autor smije urediti ili obrisati *@
+                @if (Model.SmijeUrediti(komentar))
+                {
+                    <div class="mt-2 d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-controller="Feedback" asp-action="Uredi" asp-route-id="@komentar.Id">Uredi</a>
+
+                        <form asp-controller="Feedback" asp-action="Obrisi" method="post" class="d-inline"
+                              asp-route-id="@komentar.Id" asp-route-projektId="@Model.ProjektId"
+                              data-naziv="komentar">
+                            <button type="submit" class="btn btn-sm btn-outline-danger js-potvrdi-brisanje">Obriši</button>
+                        </form>
+                    </div>
+                }
+
                 @if (komentar.Odgovori.Count > 0)
                 {
                     <ul class="list-unstyled mt-3 ms-4 ps-3 border-start">
@@ -82,3 +104,14 @@ else
         }
     </ul>
 }
+
+@* Potvrda se vezuje iz skripte, da naziv ili tekst nikad ne zavrse unutar JS stringa. *@
+<script>
+    document.querySelectorAll('.js-potvrdi-brisanje').forEach(function (gumb) {
+        gumb.closest('form').addEventListener('submit', function (e) {
+            if (!confirm('Obrisati tvoj komentar? Nestat \u0107e sa stranice projekta.')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
