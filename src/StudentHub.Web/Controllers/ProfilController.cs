@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentHub.Web.Services;
 using StudentHub.Web.Services.Profil;
 using StudentHub.Web.Services.Racun;
+using StudentHub.Web.Services.Vjestine;
 using StudentHub.Web.ViewModels;
 
 namespace StudentHub.Web.Controllers;
@@ -21,6 +22,7 @@ public class ProfilController : Controller
     private readonly IProfilCitanje _citanje;
     private readonly IUredivanjeProfila _uredivanje;
     private readonly IProfilnaSlika _slika;
+    private readonly IVjestineKorisnikaCitanje _vjestine;
     private readonly ITrenutniKorisnik _korisnik;
     private readonly ISesijaKorisnika _sesija;
 
@@ -28,12 +30,14 @@ public class ProfilController : Controller
         IProfilCitanje citanje,
         IUredivanjeProfila uredivanje,
         IProfilnaSlika slika,
+        IVjestineKorisnikaCitanje vjestine,
         ITrenutniKorisnik korisnik,
         ISesijaKorisnika sesija)
     {
         _citanje = citanje;
         _uredivanje = uredivanje;
         _slika = slika;
+        _vjestine = vjestine;
         _korisnik = korisnik;
         _sesija = sesija;
     }
@@ -45,7 +49,9 @@ public class ProfilController : Controller
         if (_korisnik.Id is not int id) return Challenge();
 
         var profil = await _citanje.DohvatiAsync(id);
-        return profil is null ? NotFound() : View(profil);
+        if (profil is null) return NotFound();
+
+        return View(new ProfilPrikazViewModel(profil, await _vjestine.DohvatiAsync(id)));
     }
 
     // GET /Profil/Uredi
