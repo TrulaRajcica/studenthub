@@ -1,0 +1,86 @@
+@model StudentHub.Web.ViewModels.NoviOglasViewModel
+@{
+    ViewData["Title"] = "Novi oglas za suradnika";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Projekti" asp-action="MojiProjekti">Moji projekti</a></li>
+        <li class="breadcrumb-item">
+            <a asp-action="Projekt" asp-route-projektId="@Model.ProjektId">@Model.ProjektNaziv</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Novi oglas</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="mb-1">Novi oglas za suradnika</h1>
+        <p class="text-muted">Opiši koga tražiš za projekt <strong>@Model.ProjektNaziv</strong>.</p>
+
+        <form asp-action="Novi" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProjektId" />
+            <input type="hidden" asp-for="ProjektNaziv" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="NazivUloge"></label>
+                <input class="form-control" asp-for="NazivUloge" maxlength="100"
+                       placeholder="npr. Frontend developer" />
+                <span asp-validation-for="NazivUloge" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Opis"></label>
+                <textarea class="form-control" asp-for="Opis" rows="5" maxlength="2000"
+                          placeholder="Što će osoba raditi, koliko vremena treba, kako radite…"></textarea>
+                <span asp-validation-for="Opis" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3" style="max-width: 10rem;">
+                <label class="form-label" asp-for="BrojMjesta"></label>
+                <input class="form-control" asp-for="BrojMjesta" type="number" min="1" max="20" />
+                <div class="form-text">Slobodnih mjesta na početku bit će jednako ovom broju.</div>
+                <span asp-validation-for="BrojMjesta" class="text-danger small"></span>
+            </div>
+
+            <fieldset class="mb-4">
+                <legend class="form-label fs-6 mb-1">Tražene vještine</legend>
+                <div class="form-text mb-2">Odaberi barem jednu, iz zajedničke liste vještina.</div>
+
+                @if (Model.SveVjestine.Count == 0)
+                {
+                    <div class="alert alert-light border mb-0">Lista vještina je prazna.</div>
+                }
+                else
+                {
+                    <div class="row row-cols-2 row-cols-md-3 g-2">
+                        @foreach (var vjestina in Model.SveVjestine)
+                        {
+                            var id = $"vjestina-{vjestina.Id}";
+                            <div class="col">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="VjestinaIds"
+                                           id="@id" value="@vjestina.Id"
+                                           checked="@Model.VjestinaIds.Contains(vjestina.Id)" />
+                                    <label class="form-check-label" for="@id">@vjestina.Naziv</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                <span asp-validation-for="VjestinaIds" class="text-danger small"></span>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary">Objavi oglas</button>
+            <a class="btn btn-outline-secondary"
+               asp-action="Projekt" asp-route-projektId="@Model.ProjektId">Odustani</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

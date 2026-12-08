@@ -100,6 +100,10 @@ else
                     }
                     <a asp-controller="Materijali" asp-action="Projekt" asp-route-projektId="@projekt.Id"
                        class="btn btn-sm btn-outline-secondary">Materijali</a>
+
+                    @* TIM4-52: oglasi za suradnike *@
+                    <a asp-controller="Oglasi" asp-action="Projekt" asp-route-projektId="@projekt.Id"
+                       class="btn btn-sm btn-outline-secondary">Oglasi</a>
                     <form asp-action="Vidljivost" asp-route-id="@projekt.Id" method="post" class="d-inline">
                         <input type="hidden" name="objavljen" value="@((!projekt.JeObjavljen).ToString().ToLowerInvariant())" />
                         <button type="submit" class="btn btn-sm btn-outline-secondary">
