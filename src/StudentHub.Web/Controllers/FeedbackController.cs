@@ -16,12 +16,15 @@ public class FeedbackController : Controller
 {
     private readonly IFeedbackCitanje _citanje;
     private readonly IFeedbackPisanje _pisanje;
+    private readonly IOdgovoriPisanje _odgovori;
     private readonly ITrenutniKorisnik _korisnik;
 
-    public FeedbackController(IFeedbackCitanje citanje, IFeedbackPisanje pisanje, ITrenutniKorisnik korisnik)
+    public FeedbackController(IFeedbackCitanje citanje, IFeedbackPisanje pisanje,
+                              IOdgovoriPisanje odgovori, ITrenutniKorisnik korisnik)
     {
         _citanje = citanje;
         _pisanje = pisanje;
+        _odgovori = odgovori;
         _korisnik = korisnik;
     }
 
@@ -101,6 +104,37 @@ public class FeedbackController : Controller
 
         return NaDetalje(projektId, rezultat.Uspjeh ? null : rezultat.Greska,
                          rezultat.Uspjeh ? "Komentar je obrisan." : null);
+    }
+
+    // POST /Feedback/Odgovori - TIM4-46
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Odgovori(OdgovorVm odgovor)
+    {
+        if (_korisnik.Id is not int autorId)
+            return RedirectToAction("Prijava", "Racun");
+
+        if (!ModelState.IsValid)
+            return NaDetalje(odgovor.ProjektId, PrvaGreska());
+
+        var rezultat = await _odgovori.ObjaviAsync(new NoviOdgovor(odgovor.FeedbackId, odgovor.Tekst), autorId);
+
+        return NaDetalje(odgovor.ProjektId, rezultat.Uspjeh ? null : rezultat.Greska,
+                         rezultat.Uspjeh ? "Odgovor je objavljen." : null);
+    }
+
+    // POST /Feedback/ObrisiOdgovor - TIM4-46
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ObrisiOdgovor(int id, int projektId)
+    {
+        if (_korisnik.Id is not int autorId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var rezultat = await _odgovori.ObrisiAsync(id, autorId);
+
+        return NaDetalje(projektId, rezultat.Uspjeh ? null : rezultat.Greska,
+                         rezultat.Uspjeh ? "Odgovor je obrisan." : null);
     }
 
     private string? PrvaGreska() =>

@@ -80,3 +80,16 @@ public class IzmjenaFeedbackaVm
     [Display(Name = "Ocjena")]
     public int Ocjena { get; set; }
 }
+
+
+/// <summary>Podaci obrasca za odgovor na tudi komentar (TIM4-46).</summary>
+public class OdgovorVm
+{
+    public int FeedbackId { get; set; }
+    public int ProjektId { get; set; }
+
+    [Required(ErrorMessage = "Odgovor ne smije biti prazan.")]
+    [MaxLength(2000, ErrorMessage = "Odgovor smije imati najvise 2000 znakova.")]
+    [Display(Name = "Odgovor")]
+    public string Tekst { get; set; } = "";
+}

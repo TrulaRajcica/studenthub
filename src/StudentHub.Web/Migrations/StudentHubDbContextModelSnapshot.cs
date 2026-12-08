@@ -216,10 +216,16 @@ namespace StudentHub.Web.Migrations
                     b.Property<int>("AutorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("DatumBrisanja")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("DatumKreiranja")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("FeedbackId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("JeObrisan")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Tekst")

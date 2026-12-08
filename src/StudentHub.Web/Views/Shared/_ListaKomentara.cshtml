@@ -96,9 +96,45 @@ else
                                     </time>
                                 </div>
                                 <p class="mb-0 small">@odgovor.Tekst</p>
+
+                                @* TIM4-46: vlastiti odgovor autor smije obrisati *@
+                                @if (Model.TrenutniKorisnikId == odgovor.AutorId)
+                                {
+                                    <form asp-controller="Feedback" asp-action="ObrisiOdgovor" method="post"
+                                          asp-route-id="@odgovor.Id" asp-route-projektId="@Model.ProjektId"
+                                          class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-link btn-sm text-danger p-0 js-potvrdi-brisanje-odgovora">
+                                            Obriši odgovor
+                                        </button>
+                                    </form>
+                                }
                             </li>
                         }
                     </ul>
+                }
+
+                @* TIM4-46: odgovoriti smije svaki prijavljeni korisnik, ukljucujuci vlasnika projekta *@
+                @if (Model.KorisnikJePrijavljen)
+                {
+                    <details class="mt-2 ms-4">
+                        <summary class="small text-primary" style="cursor: pointer;">Odgovori na ovaj komentar</summary>
+
+                        <form asp-controller="Feedback" asp-action="Odgovori" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="FeedbackId" value="@komentar.Id" />
+                            <input type="hidden" name="ProjektId" value="@Model.ProjektId" />
+
+                            <div class="mb-2">
+                                <label class="visually-hidden" for="odgovor-@komentar.Id">Odgovor</label>
+                                <textarea class="form-control form-control-sm" id="odgovor-@komentar.Id"
+                                          name="Tekst" rows="2" maxlength="2000" required
+                                          placeholder="Objasni svoje stajalište ili odluku…"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Objavi odgovor</button>
+                        </form>
+                    </details>
                 }
             </li>
         }
@@ -107,6 +143,14 @@ else
 
 @* Potvrda se vezuje iz skripte, da naziv ili tekst nikad ne zavrse unutar JS stringa. *@
 <script>
+    document.querySelectorAll('.js-potvrdi-brisanje-odgovora').forEach(function (gumb) {
+        gumb.closest('form').addEventListener('submit', function (e) {
+            if (!confirm('Obrisati tvoj odgovor?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
     document.querySelectorAll('.js-potvrdi-brisanje').forEach(function (gumb) {
         gumb.closest('form').addEventListener('submit', function (e) {
             if (!confirm('Obrisati tvoj komentar? Nestat \u0107e sa stranice projekta.')) {
