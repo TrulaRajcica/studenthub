@@ -1,0 +1,54 @@
+@model StudentHub.Web.ViewModels.VjestineViewModel
+@{
+    ViewData["Title"] = "Moje vještine";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-1">Moje vještine</h1>
+        <p class="text-muted">Odaberi područja stručnosti i vještine kako bi te drugi mogli pronaći. Mijenjati ih možeš bilo kada.</p>
+        <hr class="mb-4" />
+
+        @if (TempData["Poruka"] is string poruka)
+        {
+            <div class="alert alert-success">@poruka</div>
+        }
+        @if (TempData["Greska"] is string greska)
+        {
+            <div class="alert alert-danger">@greska</div>
+        }
+
+        @if (!Model.UlaziUPreporuke)
+        {
+            <div class="alert alert-warning">
+                Nemaš odabranu nijednu vještinu, pa tvoj profil ne ulazi u preporuke suradnika.
+                Odaberi barem jednu da te se može preporučiti.
+            </div>
+        }
+
+        @if (!Model.Stavke.Any())
+        {
+            <div class="alert alert-light border text-center py-4 text-muted">Popis vještina je trenutno prazan.</div>
+        }
+        else
+        {
+            <form asp-action="Spremi" method="post">
+                <div class="row row-cols-1 row-cols-sm-2 g-2 mb-4">
+                    @foreach (var v in Model.Stavke)
+                    {
+                        <div class="col">
+                            <div class="form-check border rounded px-5 py-2">
+                                <input class="form-check-input" type="checkbox" name="odabrane" value="@v.Id"
+                                       id="vjestina-@v.Id" checked="@v.Odabrana" />
+                                <label class="form-check-label w-100" for="vjestina-@v.Id">@v.Naziv</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary">Spremi vještine</button>
+                <a asp-controller="Profil" asp-action="Index" class="btn btn-link">Natrag na profil</a>
+            </form>
+        }
+    </div>
+</div>

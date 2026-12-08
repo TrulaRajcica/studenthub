@@ -32,9 +32,15 @@ public static class SeedData
                         .Select(n => new Tehnologija { Naziv = n }).ToArray();
         db.Tehnologije.AddRange(tehnologije);
 
-        var vjestine = new[] { "Backend", "Frontend", "Baze podataka", "UI dizajn" }
+        var vjestine = new[] { "Backend", "Frontend", "Baze podataka", "UI dizajn",
+                               "Mobilne aplikacije", "DevOps", "Testiranje", "Analiza podataka", "Sigurnost" }
                         .Select(n => new Vjestina { Naziv = n }).ToArray();
         db.Vjestine.AddRange(vjestine);
+
+        // vjestine korisnika (TIM4-59): Ana ima dvije, Ivan nijednu - da se vidi i upozorenje o preporukama
+        db.KorisnikVjestine.AddRange(
+            new KorisnikVjestina { Korisnik = ana, Vjestina = vjestine[0] },
+            new KorisnikVjestina { Korisnik = ana, Vjestina = vjestine[2] });
         db.SaveChanges();
 
         var projekti = new[]
