@@ -1,4 +1,4 @@
-using StudentHub.Web.Services;
+using StudentHub.Web.Services.Feedback;
 
 namespace StudentHub.Tests;
 
@@ -12,9 +12,10 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_NepostojeciProjekt_VracaNull()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        Assert.Null(await servis.DohvatiZaProjektAsync(9999, b.Ivan.Id, null));
+        Assert.Null(await citanje.DohvatiZaProjektAsync(9999, b.Ivan.Id, null));
     }
 
     // --- lista komentara (TIM4-103) ---
@@ -23,12 +24,13 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_VracaKomentareNajnovijiPrvi()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Stariji", 3);
-        await servis.ObjaviAsync(b.Projekt.Id, b.Admin.Id, "Noviji", 5);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Stariji", 3), b.Ivan.Id);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Noviji", 5), b.Admin.Id);
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
 
         Assert.NotNull(vm);
         Assert.Equal(2, vm.Komentari.Count);
@@ -42,12 +44,13 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_FiltarPoOcjeni_VracaSamoTuOcjenu()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Petica", 5);
-        await servis.ObjaviAsync(b.Projekt.Id, b.Admin.Id, "Trojka", 3);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Petica", 5), b.Ivan.Id);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Trojka", 3), b.Admin.Id);
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, null, 3);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, null, 3);
 
         Assert.NotNull(vm);
         Assert.Single(vm.Komentari);
@@ -62,11 +65,12 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_NevaljanFiltar_SeIgnorira(int filtar)
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Komentar", 4);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Komentar", 4), b.Ivan.Id);
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, null, filtar);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, null, filtar);
 
         Assert.NotNull(vm);
         Assert.Null(vm.FiltarOcjena);
@@ -79,12 +83,13 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_SadrziProsjekIBrojOcjena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Prvi", 4);
-        await servis.ObjaviAsync(b.Projekt.Id, b.Admin.Id, "Drugi", 5);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Prvi", 4), b.Ivan.Id);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Drugi", 5), b.Admin.Id);
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
 
         Assert.NotNull(vm);
         Assert.Equal(2, vm.BrojOcjena);
@@ -97,9 +102,10 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_NeprijavljenKorisnik_NemaObrasca()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, null, null);
 
         Assert.NotNull(vm);
         Assert.False(vm.KorisnikJePrijavljen);
@@ -112,9 +118,10 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_PrijavljenTudiKorisnik_ImaObrazac()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, b.Ivan.Id, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, b.Ivan.Id, null);
 
         Assert.NotNull(vm);
         Assert.True(vm.SmijeOstaviti);
@@ -127,9 +134,10 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_VlasnikProjekta_NemaObrasca()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, b.Ana.Id, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, b.Ana.Id, null);
 
         Assert.NotNull(vm);
         Assert.True(vm.JeVlasnikProjekta);
@@ -141,11 +149,12 @@ public class PrikazFeedbackaTesti
     public async Task Prikaz_KorisnikKojiJeVecOcijenio_NemaObrasca()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Vec sam ocijenio", 4);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Vec sam ocijenio", 4), b.Ivan.Id);
 
-        var vm = await servis.DohvatiZaProjektAsync(b.Projekt.Id, b.Ivan.Id, null);
+        var vm = await citanje.DohvatiZaProjektAsync(b.Projekt.Id, b.Ivan.Id, null);
 
         Assert.NotNull(vm);
         Assert.True(vm.VecOcijenio);

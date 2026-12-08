@@ -21,6 +21,14 @@ public class Feedback
     public DateTime DatumKreiranja { get; set; } = DateTime.UtcNow;
     public DateTime? DatumAzuriranja { get; set; }
 
+    /// <summary>
+    /// Soft delete (TIM4-144): zapis ostaje u bazi zbog povijesti, ali se nigdje ne prikazuje
+    /// i ne ulazi u prosjecnu ocjenu projekta.
+    /// </summary>
+    public bool JeObrisan { get; set; }
+
+    public DateTime? DatumBrisanja { get; set; }
+
     public ICollection<OdgovorNaFeedback> Odgovori { get; set; } = new List<OdgovorNaFeedback>();
 }
 

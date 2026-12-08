@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Services;
+using StudentHub.Web.Services.Feedback;
+using StudentHub.Web.Services.Feedback.Pravila;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Pravila;
 using StudentHub.Web.Services.Projekti.Materijali;
@@ -63,7 +65,21 @@ builder.Services.AddScoped<IPraviloDatoteke, NajvisePedesetMb>();
 builder.Services.AddScoped<IMaterijaliProjekta, MaterijaliServis>();
 
 // --- feedback na projektima (TIM4-41, TIM4-187) ---
-builder.Services.AddScoped<FeedbackServis>();
+// --- feedback na projektima (TIM4-41, TIM4-187, TIM4-144) ---
+// Kontroleri i servisi ovise samo o suceljima; konkretne klase su poznate samo ovdje (DIP).
+builder.Services.AddScoped<IProsjekProjekta, ProsjekServis>();
+builder.Services.AddScoped<IFeedbackCitanje, FeedbackCitanjeServis>();
+builder.Services.AddScoped<IFeedbackPisanje, FeedbackPisanjeServis>();
+
+// Pravila objave feedbacka. Novo pravilo = nova klasa + jedan redak ovdje (OCP).
+builder.Services.AddScoped<IPraviloFeedbacka, KomentarJeObavezan>();
+builder.Services.AddScoped<IPraviloFeedbacka, OcjenaJeOdJedanDoPet>();
+builder.Services.AddScoped<IPraviloFeedbacka, ProjektMoraPrimatiFeedback>();
+builder.Services.AddScoped<IPraviloFeedbacka, JedanFeedbackPoKorisniku>();
+
+// Pravila izmjene i brisanja vlastitog komentara (TIM4-144).
+builder.Services.AddScoped<IPraviloIzmjene, SamoAutorSmijeMijenjati>();
+builder.Services.AddScoped<IPraviloIzmjene, ObrisanSeViseNeDira>();
 
 // --- prijava (TIM4-137) ---
 // Tko je trenutno prijavljen: ITrenutniKorisnik cita korisnika iz prijavnog cookieja

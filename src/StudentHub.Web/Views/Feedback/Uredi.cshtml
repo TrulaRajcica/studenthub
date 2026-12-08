@@ -1,0 +1,59 @@
+@model StudentHub.Web.Models.ViewModels.IzmjenaFeedbackaVm
+@{
+    ViewData["Title"] = "Uredi komentar";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Projekti" asp-action="Index">Projekti</a></li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Projekti" asp-action="Detalji" asp-route-id="@Model.ProjektId">@Model.ProjektNaziv</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Uredi komentar</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-7">
+        <h1 class="mb-3">Uredi komentar</h1>
+
+        <form asp-action="Uredi" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="FeedbackId" />
+            <input type="hidden" asp-for="ProjektId" />
+            <input type="hidden" asp-for="ProjektNaziv" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6 mb-1">Ocjena</legend>
+                <div class="d-flex gap-3 flex-wrap">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        var id = $"ocjena-{i}";
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="Ocjena" id="@id" value="@i" />
+                            <label class="form-check-label" for="@id">
+                                @i <span class="text-warning" aria-hidden="true">★</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Komentar"></label>
+                <textarea class="form-control" asp-for="Komentar" rows="5" maxlength="2000"></textarea>
+                <div class="form-text">Najviše 2000 znakova.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Spremi izmjene</button>
+            <a class="btn btn-outline-secondary"
+               asp-controller="Projekti" asp-action="Detalji" asp-route-id="@Model.ProjektId">Odustani</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using StudentHub.Web.Services;
+using StudentHub.Web.Services.Feedback;
 
 namespace StudentHub.Tests;
 
@@ -16,9 +16,10 @@ public class FeedbackServisTesti
     public async Task Objava_SpremaKomentarSTocnimPodacima()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "  Odlican projekt.  ", 5);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "  Odlican projekt.  ", 5), b.Ivan.Id);
 
         Assert.True(rezultat.Uspjeh);
         Assert.Null(rezultat.Greska);
@@ -37,9 +38,10 @@ public class FeedbackServisTesti
     public async Task Objava_OdbijaOcjenuIzvanRaspona(int ocjena)
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Komentar", ocjena);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Komentar", ocjena), b.Ivan.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -51,9 +53,10 @@ public class FeedbackServisTesti
     public async Task Objava_OdbijaPrazanKomentar(string komentar)
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, komentar, 4);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, komentar, 4), b.Ivan.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -65,10 +68,11 @@ public class FeedbackServisTesti
     public async Task Objava_DrugiPutIstiKorisnik_Odbijena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var prva = await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Prvi komentar", 5);
-        var druga = await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Predomislio sam se", 2);
+        var prva = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Prvi komentar", 5), b.Ivan.Id);
+        var druga = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Predomislio sam se", 2), b.Ivan.Id);
 
         Assert.True(prva.Uspjeh);
         Assert.False(druga.Uspjeh);
@@ -79,10 +83,11 @@ public class FeedbackServisTesti
     public async Task Objava_DvaRazlicitaKorisnika_ObjeProlaze()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        Assert.True((await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Ivanov", 5)).Uspjeh);
-        Assert.True((await servis.ObjaviAsync(b.Projekt.Id, b.Admin.Id, "Adminov", 3)).Uspjeh);
+        Assert.True((await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Ivanov", 5), b.Ivan.Id)).Uspjeh);
+        Assert.True((await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Adminov", 3), b.Admin.Id)).Uspjeh);
 
         Assert.Equal(2, await b.Db.Feedbackovi.CountAsync());
     }
@@ -93,9 +98,10 @@ public class FeedbackServisTesti
     public async Task Objava_NaVlastitiProjekt_Odbijena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Projekt.Id, b.Ana.Id, "Sam sebe hvalim", 5);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Sam sebe hvalim", 5), b.Ana.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -105,9 +111,10 @@ public class FeedbackServisTesti
     public async Task Objava_NaNeobjavljeniProjekt_Odbijena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Skica.Id, b.Ivan.Id, "Komentar", 4);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Skica.Id, "Komentar", 4), b.Ivan.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -117,9 +124,10 @@ public class FeedbackServisTesti
     public async Task Objava_NaObrisaniProjekt_Odbijena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(b.Obrisan.Id, b.Ivan.Id, "Komentar", 4);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(b.Obrisan.Id, "Komentar", 4), b.Ivan.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -129,9 +137,10 @@ public class FeedbackServisTesti
     public async Task Objava_NaNepostojeciProjekt_Odbijena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        var rezultat = await servis.ObjaviAsync(9999, b.Ivan.Id, "Komentar", 4);
+        var rezultat = await pisanje.ObjaviAsync(new NoviFeedback(9999, "Komentar", 4), b.Ivan.Id);
 
         Assert.False(rezultat.Uspjeh);
         Assert.Empty(b.Db.Feedbackovi);
@@ -143,15 +152,16 @@ public class FeedbackServisTesti
     public async Task Objava_AzuriraProsjekIBrojOcjena()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Prvi", 5);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Prvi", 5), b.Ivan.Id);
 
         var poslijePrvog = await b.Db.Projekti.AsNoTracking().SingleAsync(p => p.Id == b.Projekt.Id);
         Assert.Equal(1, poslijePrvog.BrojOcjena);
         Assert.Equal(5.00m, poslijePrvog.ProsjecnaOcjena);
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Admin.Id, "Drugi", 2);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Drugi", 2), b.Admin.Id);
 
         var poslijeDrugog = await b.Db.Projekti.AsNoTracking().SingleAsync(p => p.Id == b.Projekt.Id);
         Assert.Equal(2, poslijeDrugog.BrojOcjena);
@@ -162,10 +172,11 @@ public class FeedbackServisTesti
     public async Task Objava_KojaNijeProsla_NeMijenjaProsjek()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Prvi", 4);
-        await servis.ObjaviAsync(b.Projekt.Id, b.Ivan.Id, "Pokusaj ponovno", 1);   // odbijena
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Prvi", 4), b.Ivan.Id);
+        await pisanje.ObjaviAsync(new NoviFeedback(b.Projekt.Id, "Pokusaj ponovno", 1), b.Ivan.Id);   // odbijena
 
         var projekt = await b.Db.Projekti.AsNoTracking().SingleAsync(p => p.Id == b.Projekt.Id);
         Assert.Equal(1, projekt.BrojOcjena);
@@ -176,9 +187,10 @@ public class FeedbackServisTesti
     public async Task OsvjeziProsjek_BezIjedneOcjene_VracaNull()
     {
         using var b = new TestBaza();
-        var servis = new FeedbackServis(b.Db);
+        var pisanje = b.Pisanje();
+        var citanje = b.Citanje();
 
-        await servis.OsvjeziProsjekAsync(b.Projekt.Id);
+        await b.Prosjek().OsvjeziAsync(b.Projekt.Id);
 
         var projekt = await b.Db.Projekti.AsNoTracking().SingleAsync(p => p.Id == b.Projekt.Id);
         Assert.Equal(0, projekt.BrojOcjena);

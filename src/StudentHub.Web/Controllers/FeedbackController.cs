@@ -1,41 +1,33 @@
 using Microsoft.AspNetCore.Mvc;
 using StudentHub.Web.Models.ViewModels;
 using StudentHub.Web.Services;
+using StudentHub.Web.Services.Feedback;
 
 namespace StudentHub.Web.Controllers;
 
 /// <summary>
-/// Feedback na projektima - TIM4-41 (unos) i TIM4-187 (prikaz).
+/// Feedback na projektima: objava (TIM4-41) te uredivanje i brisanje vlastitog
+/// komentara (TIM4-144). Prikaz je na stranici projekta (TIM4-187).
 ///
-/// Stranica /Feedback/Projekt/5 postoji da se tok moze pokazati dok stranica
-/// detalja projekta (TIM4-166) nije gotova. Kad bude, u nju se ubacuju partiali
-/// _OcjenaProjekta i _FeedbackSekcija, a ova stranica se moze maknuti.
+/// Kontroler ovisi samo o suceljima IFeedbackCitanje i IFeedbackPisanje (DIP) i ne zna
+/// ni koja pravila vrijede ni kako se racuna prosjecna ocjena.
 /// </summary>
 public class FeedbackController : Controller
 {
-    private readonly FeedbackServis _servis;
+    private readonly IFeedbackCitanje _citanje;
+    private readonly IFeedbackPisanje _pisanje;
     private readonly ITrenutniKorisnik _korisnik;
 
-    public FeedbackController(FeedbackServis servis, ITrenutniKorisnik korisnik)
+    public FeedbackController(IFeedbackCitanje citanje, IFeedbackPisanje pisanje, ITrenutniKorisnik korisnik)
     {
-        _servis = servis;
+        _citanje = citanje;
+        _pisanje = pisanje;
         _korisnik = korisnik;
     }
 
-    // GET /Feedback/Projekt/5?ocjena=4
-    public async Task<IActionResult> Projekt(int id, int? ocjena)
-    {
-        // Stranica projekta je sada /Projekti/Detalji/{id} (TIM4-187).
-        // Ova ruta ostaje da stare poveznice ne puknu.
-        return RedirectToActionPermanent("Detalji", "Projekti", new { id, ocjena });
-
-#pragma warning disable CS0162
-        var vm = await _servis.DohvatiZaProjektAsync(id, _korisnik.Id, ocjena);
-        if (vm is null) return NotFound();
-
-        return View(vm);
-#pragma warning restore CS0162
-    }
+    // GET /Feedback/Projekt/5 - stara ruta, ostaje da postojece poveznice ne puknu
+    public IActionResult Projekt(int id, int? ocjena) =>
+        RedirectToAction("Detalji", "Projekti", new { id, ocjena });
 
     // POST /Feedback/Objavi
     [HttpPost]
@@ -43,26 +35,81 @@ public class FeedbackController : Controller
     public async Task<IActionResult> Objavi(UnosFeedbackaVm unos)
     {
         if (_korisnik.Id is not int autorId)
-            return RedirectToAction("Detalji", "Projekti", new { id = unos.ProjektId });
+            return RedirectToAction("Prijava", "Racun");
+
+        if (!ModelState.IsValid)
+            return NaDetalje(unos.ProjektId, PrvaGreska());
+
+        var rezultat = await _pisanje.ObjaviAsync(
+            new NoviFeedback(unos.ProjektId, unos.Komentar, unos.Ocjena), autorId);
+
+        return NaDetalje(unos.ProjektId, rezultat.Uspjeh ? null : rezultat.Greska,
+                         rezultat.Uspjeh ? "Komentar je objavljen." : null);
+    }
+
+    // GET /Feedback/Uredi/12
+    [HttpGet]
+    public async Task<IActionResult> Uredi(int id)
+    {
+        if (_korisnik.Id is not int autorId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var feedback = await _citanje.DohvatiVlastitiAsync(id, autorId);
+        if (feedback is null) return NotFound();
+
+        return View(new IzmjenaFeedbackaVm
+        {
+            FeedbackId = feedback.Id,
+            ProjektId = feedback.ProjektId,
+            ProjektNaziv = feedback.Projekt?.Naziv ?? "",
+            Komentar = feedback.Komentar,
+            Ocjena = feedback.Ocjena
+        });
+    }
+
+    // POST /Feedback/Uredi
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Uredi(IzmjenaFeedbackaVm izmjena)
+    {
+        if (_korisnik.Id is not int autorId)
+            return RedirectToAction("Prijava", "Racun");
 
         if (ModelState.IsValid)
         {
-            var rezultat = await _servis.ObjaviAsync(unos.ProjektId, autorId, unos.Komentar, unos.Ocjena);
+            var rezultat = await _pisanje.IzmijeniAsync(
+                izmjena.FeedbackId, autorId, izmjena.Komentar, izmjena.Ocjena);
 
             if (rezultat.Uspjeh)
-            {
-                TempData["Poruka"] = "Komentar je objavljen.";
-                return RedirectToAction("Detalji", "Projekti", new { id = unos.ProjektId });
-            }
+                return NaDetalje(izmjena.ProjektId, null, "Komentar je izmijenjen.");
 
             ModelState.AddModelError(string.Empty, rezultat.Greska!);
         }
 
-        // Obrazac se vraca s unesenim tekstom da korisnik ne pise ponovno.
-        var vm = await _servis.DohvatiZaProjektAsync(unos.ProjektId, autorId, null);
-        if (vm is null) return NotFound();
+        return View(izmjena);
+    }
 
-        vm.Obrazac = unos;
-        return View(nameof(Projekt), vm);
+    // POST /Feedback/Obrisi/12
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Obrisi(int id, int projektId)
+    {
+        if (_korisnik.Id is not int autorId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var rezultat = await _pisanje.ObrisiAsync(id, autorId);
+
+        return NaDetalje(projektId, rezultat.Uspjeh ? null : rezultat.Greska,
+                         rezultat.Uspjeh ? "Komentar je obrisan." : null);
+    }
+
+    private string? PrvaGreska() =>
+        ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault();
+
+    private IActionResult NaDetalje(int projektId, string? greska, string? poruka = null)
+    {
+        if (greska is not null) TempData["Greska"] = greska;
+        if (poruka is not null) TempData["Poruka"] = poruka;
+        return RedirectToAction("Detalji", "Projekti", new { id = projektId });
     }
 }

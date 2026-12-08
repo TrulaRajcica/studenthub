@@ -2,6 +2,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Models;
+using StudentHub.Web.Services.Feedback;
+using StudentHub.Web.Services.Feedback.Pravila;
 
 namespace StudentHub.Tests;
 
@@ -70,6 +72,39 @@ public sealed class TestBaza : IDisposable
 
         Db.SaveChanges();
     }
+
+    // --- servisi pod testom ---
+    // Servisi primaju sve ovisnosti kroz konstruktor (DIP), pa se u testu sastavljaju rucno,
+    // bez podizanja cijele aplikacije i bez DI spremnika.
+
+    public IProsjekProjekta Prosjek() => new ProsjekServis(Db);
+
+    public IFeedbackCitanje Citanje() => new FeedbackCitanjeServis(Db);
+
+    /// <summary>Servis pisanja s punim skupom pravila, istim kao u Program.cs.</summary>
+    public IFeedbackPisanje Pisanje() => new FeedbackPisanjeServis(
+        Db,
+        Prosjek(),
+        new IPraviloFeedbacka[]
+        {
+            new KomentarJeObavezan(),
+            new OcjenaJeOdJedanDoPet(),
+            new ProjektMoraPrimatiFeedback(),
+            new JedanFeedbackPoKorisniku()
+        },
+        new IPraviloIzmjene[]
+        {
+            new SamoAutorSmijeMijenjati(),
+            new ObrisanSeViseNeDira()
+        });
+
+    /// <summary>Servis pisanja bez ijednog pravila - pokazuje da servis ne ovisi o njima.</summary>
+    public IFeedbackPisanje PisanjeBezPravila() => new FeedbackPisanjeServis(
+        Db, Prosjek(), Array.Empty<IPraviloFeedbacka>(), Array.Empty<IPraviloIzmjene>());
+
+    /// <summary>Id zadnje objavljenog feedbacka na testnom projektu.</summary>
+    public async Task<int> ZadnjiFeedbackIdAsync() =>
+        await Db.Feedbackovi.OrderByDescending(f => f.Id).Select(f => f.Id).FirstAsync();
 
     /// <summary>Upisuje feedback izravno u bazu, bez prolaska kroz servis.</summary>
     public void DodajFeedback(Korisnik autor, int ocjena, string komentar = "Postojeci komentar")

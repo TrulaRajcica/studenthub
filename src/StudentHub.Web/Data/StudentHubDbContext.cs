@@ -41,7 +41,12 @@ public class StudentHubDbContext : DbContext
             .HasForeignKey(z => z.KorisnikId).OnDelete(DeleteBehavior.Cascade);
 
         // jedan korisnik = jedan feedback po projektu
-        b.Entity<Feedback>().HasIndex(f => new { f.ProjektId, f.AutorId }).IsUnique();
+        // Jedan feedback po korisniku po projektu (TIM4-100), ali samo medu neobrisanima:
+        // nakon soft deletea (TIM4-144) korisnik smije ostaviti novi feedback na isti projekt.
+        b.Entity<Feedback>()
+            .HasIndex(f => new { f.ProjektId, f.AutorId })
+            .IsUnique()
+            .HasFilter("\"JeObrisan\" = 0");
 
         // isti kandidat ne moze dvaput na isti oglas
         b.Entity<Ponuda>().HasIndex(p => new { p.OglasId, p.KandidatId }).IsUnique();

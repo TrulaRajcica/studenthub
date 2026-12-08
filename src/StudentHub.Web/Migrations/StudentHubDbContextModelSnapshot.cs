@@ -92,8 +92,14 @@ namespace StudentHub.Web.Migrations
                     b.Property<DateTime?>("DatumAzuriranja")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DatumBrisanja")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("DatumKreiranja")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("JeObrisan")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Komentar")
                         .IsRequired()
@@ -111,7 +117,8 @@ namespace StudentHub.Web.Migrations
                     b.HasIndex("AutorId");
 
                     b.HasIndex("ProjektId", "AutorId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"JeObrisan\" = 0");
 
                     b.ToTable("Feedbackovi");
                 });
