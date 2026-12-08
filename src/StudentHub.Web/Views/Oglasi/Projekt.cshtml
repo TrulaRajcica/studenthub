@@ -1,0 +1,71 @@
+@model IReadOnlyList<StudentHub.Web.Models.Oglas>
+@{
+    var projekt = (StudentHub.Web.Models.Projekt)ViewData["Projekt"]!;
+    ViewData["Title"] = $"Oglasi – {projekt.Naziv}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Projekti" asp-action="MojiProjekti">Moji projekti</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@projekt.Naziv</li>
+    </ol>
+</nav>
+
+@if (TempData["Poruka"] is string poruka)
+{
+    <div class="alert alert-success" role="status">@poruka</div>
+}
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+        <h1 class="mb-1">Oglasi za suradnike</h1>
+        <p class="text-muted mb-0">@projekt.Naziv</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Novi" asp-route-projektId="@projekt.Id">+ Novi oglas</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border text-center py-5">
+        <p class="mb-0 text-muted">Za ovaj projekt još nema objavljenih oglasa.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-lg-2 g-3">
+        @foreach (var oglas in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h5 card-title mb-0">@oglas.NazivUloge</h2>
+                            <span class="badge @(oglas.Status == StudentHub.Web.Models.StatusOglasa.Otvoren ? "bg-success" : "bg-secondary")">
+                                @(oglas.Status == StudentHub.Web.Models.StatusOglasa.Otvoren ? "Otvoren" : "Zatvoren")
+                            </span>
+                        </div>
+
+                        <p class="card-text text-muted small">@oglas.Opis</p>
+
+                        @if (oglas.TrazeneVjestine.Any())
+                        {
+                            <div class="mb-2">
+                                @foreach (var tv in oglas.TrazeneVjestine)
+                                {
+                                    <span class="badge rounded-pill bg-light text-dark border me-1">@tv.Vjestina?.Naziv</span>
+                                }
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between border-top pt-2 mt-2 small text-muted">
+                            <span>@oglas.BrojSlobodnihMjesta od @oglas.BrojMjesta slobodnih mjesta</span>
+                            <time datetime="@oglas.DatumObjave.ToString("o")">
+                                @oglas.DatumObjave.ToLocalTime().ToString("dd.MM.yyyy.")
+                            </time>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

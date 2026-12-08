@@ -9,6 +9,8 @@ using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
 using StudentHub.Web.Services.Profil;
 using StudentHub.Web.Services.Racun;
+using StudentHub.Web.Services.Oglasi;
+using StudentHub.Web.Services.Oglasi.Pravila;
 using StudentHub.Web.Services.Vjestine;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -116,6 +118,19 @@ builder.Services.AddScoped<IProfilnaSlika, ProfilnaSlikaServis>();
 // --- vjestine korisnika (TIM4-59, TIM4-72) ---
 // Popis vjestina je zajednicki za profil i oglase, zato je iza vlastitog sucelja (ISP).
 builder.Services.AddScoped<IKatalogVjestina, KatalogVjestinaServis>();
+
+// --- oglasi za suradnike (TIM4-52) ---
+// Kontroler ovisi samo o suceljima; konkretne klase poznate su samo ovdje (DIP).
+builder.Services.AddScoped<IOglasiCitanje, OglasiCitanjeServis>();
+builder.Services.AddScoped<IOglasiPisanje, OglasiPisanjeServis>();
+
+// Pravila objave oglasa. Novo pravilo = nova klasa + jedan redak ovdje (OCP).
+builder.Services.AddScoped<IPraviloOglasa, NazivUlogeJeObavezan>();
+builder.Services.AddScoped<IPraviloOglasa, OpisUlogeJeObavezan>();
+builder.Services.AddScoped<IPraviloOglasa, BrojMjestaJeRazuman>();
+builder.Services.AddScoped<IPraviloOglasa, BaremJednaTrazenaVjestina>();
+builder.Services.AddScoped<IPraviloOglasa, TrazeneVjestineMorajuPostojati>();
+builder.Services.AddScoped<IPraviloOglasa, SamoVlasnikObjavljenogProjekta>();
 // Pravila odabira su kolekcija: novo pravilo = nova klasa + jedan redak ovdje (OCP).
 builder.Services.AddScoped<IPraviloOdabiraVjestina, SveVjestineMorajuPostojati>();
 // Jedan servis, dva uska sucelja (isti obrazac kao ProjektServis): citanje i uredivanje.
