@@ -1,5 +1,5 @@
 @using StudentHub.Web.ViewModels
-@model StudentHub.Web.Services.Profil.PodaciProfila
+@model ProfilPrikazViewModel
 @{
     ViewData["Title"] = "Moj profil";
 }
@@ -16,11 +16,11 @@
         }
 
         <div class="d-flex align-items-center gap-4 mb-3">
-            <partial name="_Avatar" model="new AvatarModel(Model.ProfilnaSlikaUrl, Model.Inicijali, 96)" />
+            <partial name="_Avatar" model="new AvatarModel(Model.Profil.ProfilnaSlikaUrl, Model.Profil.Inicijali, 96)" />
             <div class="flex-grow-1">
-                <h1 class="mb-0">@Model.PunoIme</h1>
-                <div class="text-muted">@Model.Email</div>
-                <div class="text-muted small">Član od @Model.DatumRegistracije.ToString("dd.MM.yyyy.")</div>
+                <h1 class="mb-0">@Model.Profil.PunoIme</h1>
+                <div class="text-muted">@Model.Profil.Email</div>
+                <div class="text-muted small">Član od @Model.Profil.DatumRegistracije.ToString("dd.MM.yyyy.")</div>
             </div>
             <a asp-action="Uredi" class="btn btn-primary">Uredi profil</a>
         </div>
@@ -28,13 +28,34 @@
         <hr class="mb-4" />
 
         <h2 class="h5">O meni</h2>
-        @if (string.IsNullOrWhiteSpace(Model.Biografija))
+        @if (string.IsNullOrWhiteSpace(Model.Profil.Biografija))
         {
             <p class="text-muted">Još nisi napisao ništa o sebi.</p>
         }
         else
         {
-            <p style="white-space:pre-line">@Model.Biografija</p>
+            <p style="white-space:pre-line">@Model.Profil.Biografija</p>
+        }
+
+        <div class="d-flex justify-content-between align-items-end mt-4 mb-2">
+            <h2 class="h5 mb-0">Vještine</h2>
+            <a asp-controller="Vjestine" asp-action="Index" class="btn btn-outline-primary btn-sm">Uredi vještine</a>
+        </div>
+        @if (Model.Vjestine.UlaziUPreporuke)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var v in Model.Vjestine.Odabrane)
+                {
+                    <span class="badge text-bg-light border fs-6 fw-normal">@v.Naziv</span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning mb-0">
+                Nemaš odabranu nijednu vještinu, pa tvoj profil ne ulazi u preporuke suradnika.
+                <a asp-controller="Vjestine" asp-action="Index">Odaberi vještine</a>
+            </div>
         }
     </div>
 </div>

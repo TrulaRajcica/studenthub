@@ -9,6 +9,7 @@ using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
 using StudentHub.Web.Services.Profil;
 using StudentHub.Web.Services.Racun;
+using StudentHub.Web.Services.Vjestine;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -82,6 +83,16 @@ builder.Services.AddScoped<IPraviloSlike, DopusteniFormatiSlike>();
 builder.Services.AddScoped<IPraviloSlike, NajviseDvaMbSlike>();
 builder.Services.AddScoped<IPraviloSlike, SadrzajOdgovaraSlici>();
 builder.Services.AddScoped<IProfilnaSlika, ProfilnaSlikaServis>();
+
+// --- vjestine korisnika (TIM4-59, TIM4-72) ---
+// Popis vjestina je zajednicki za profil i oglase, zato je iza vlastitog sucelja (ISP).
+builder.Services.AddScoped<IKatalogVjestina, KatalogVjestinaServis>();
+// Pravila odabira su kolekcija: novo pravilo = nova klasa + jedan redak ovdje (OCP).
+builder.Services.AddScoped<IPraviloOdabiraVjestina, SveVjestineMorajuPostojati>();
+// Jedan servis, dva uska sucelja (isti obrazac kao ProjektServis): citanje i uredivanje.
+builder.Services.AddScoped<VjestineKorisnikaServis>();
+builder.Services.AddScoped<IVjestineKorisnikaCitanje>(sp => sp.GetRequiredService<VjestineKorisnikaServis>());
+builder.Services.AddScoped<IVjestineKorisnikaUredivanje>(sp => sp.GetRequiredService<VjestineKorisnikaServis>());
 
 // Prijava putem cookieja: nakon uspjesne prijave preglednik dobiva sifrirani cookie s podacima o korisniku
 builder.Services
