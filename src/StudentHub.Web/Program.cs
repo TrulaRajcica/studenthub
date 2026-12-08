@@ -73,6 +73,35 @@ builder.Services.AddScoped<ITrenutniKorisnik, ClaimsTrenutniKorisnik>();
 // Otvaranje, osvjezavanje i zatvaranje sesije: kontroleri ne znaju da je sesija cookie (DIP).
 builder.Services.AddScoped<ISesijaKorisnika, CookieSesijaKorisnika>();
 
+// --- racun: registracija, prijava i obnova lozinke (TIM4-5, TIM4-137, TIM4-188) ---
+// Kontroleri ovise o uskim suceljima; baza, hashiranje, e-mail i sat dolaze izvana (DIP).
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IHashLozinke, BcryptHashLozinke>();
+builder.Services.AddSingleton<IGeneratorTokena, SigurniGeneratorTokena>();
+
+// Pravila jacine lozinke su kolekcija: novo pravilo = nova klasa + jedan redak ovdje (OCP).
+// Isti skup vrijedi za registraciju i za obnovu lozinke.
+builder.Services.AddScoped<IPraviloLozinke, NajmanjeOsamZnakova>();
+builder.Services.AddScoped<IPraviloLozinke, BarJedanBroj>();
+builder.Services.AddScoped<IPraviloLozinke, BarJednoVelikoSlovo>();
+builder.Services.AddScoped<IPraviloLozinke, NajviseSedamdesetDvaBajta>();
+builder.Services.AddScoped<IProvjeraLozinke, ProvjeraLozinke>();
+
+builder.Services.AddScoped<IRegistracija, RegistracijaServis>();
+builder.Services.AddScoped<IAutentifikacija, AutentifikacijaServis>();
+
+builder.Services.Configure<ObnovaLozinkeOpcije>(builder.Configuration.GetSection("Obnova"));
+builder.Services.AddScoped<IZahtjevZaObnovu, ZahtjevZaObnovuServis>();
+builder.Services.AddScoped<IPostavljanjeNoveLozinke, NovaLozinkaServis>();
+
+// E-mail: stvarni SMTP kad je podesen (Email:Smtp:Host), inace se poruka zapisuje u log.
+// Obje implementacije drze isti ugovor (LSP), pa ZahtjevZaObnovuServis ne zna koja je u upotrebi.
+builder.Services.Configure<SmtpOpcije>(builder.Configuration.GetSection("Email:Smtp"));
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Smtp:Host"]))
+    builder.Services.AddScoped<IEmailPosiljatelj, SmtpEmailPosiljatelj>();
+else
+    builder.Services.AddScoped<IEmailPosiljatelj, DnevnikEmailPosiljatelj>();
+
 // --- profil: osobni podaci i profilna slika (TIM4-6) ---
 // Tri uska sucelja, tri servisa: citanje, uredivanje podataka i slika (ISP, SRP).
 builder.Services.AddScoped<IProfilCitanje, ProfilServis>();

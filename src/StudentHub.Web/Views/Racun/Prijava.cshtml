@@ -9,6 +9,12 @@
         <p class="text-muted">Prijavi se e-mailom i lozinkom.</p>
         <hr class="mb-4" />
 
+        @* Poruka nakon uspjesne obnove lozinke (TIM4-188) *@
+        @if (TempData["Poruka"] is string poruka)
+        {
+            <div class="alert alert-success py-2 small">@poruka</div>
+        }
+
         <form asp-action="Prijava" method="post">
             <input type="hidden" asp-for="ReturnUrl" />
 
@@ -25,6 +31,9 @@
                 <label asp-for="Lozinka" class="form-label"></label>
                 <input asp-for="Lozinka" class="form-control" type="password" autocomplete="current-password" />
                 <span asp-validation-for="Lozinka" class="text-danger small"></span>
+                <div class="mt-1 text-end small">
+                    <a asp-controller="Lozinka" asp-action="Zaboravljena">Zaboravljena lozinka?</a>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">Prijavi se</button>

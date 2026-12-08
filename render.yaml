@@ -12,3 +12,9 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      # Poveznice za obnovu lozinke grade se iz ovog URL-a, a ne iz Host zaglavlja zahtjeva (TIM4-188).
+      - key: Obnova__JavniUrl
+        value: https://studenthub-qurl.onrender.com
+      # SMTP (po zelji): bez Email__Smtp__Host poveznica za obnovu lozinke samo se zapise u log.
+      # Lozinka se postavlja rucno u Render nadzornoj ploci, nikad ovdje:
+      #   Email__Smtp__Host, Email__Smtp__Korisnik, Email__Smtp__Lozinka, Email__Smtp__Posiljatelj
