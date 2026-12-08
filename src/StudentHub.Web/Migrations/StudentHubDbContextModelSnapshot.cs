@@ -168,6 +168,10 @@ namespace StudentHub.Web.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ProfilnaSlikaUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Uloga")
                         .IsRequired()
                         .HasMaxLength(20)

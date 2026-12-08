@@ -7,6 +7,8 @@ using StudentHub.Web.Services.Projekti.Pravila;
 using StudentHub.Web.Services.Projekti.Materijali;
 using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
+using StudentHub.Web.Services.Profil;
+using StudentHub.Web.Services.Racun;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -67,6 +69,19 @@ builder.Services.AddScoped<FeedbackServis>();
 // (zamijenilo privremenu implementaciju koja je korisnika cuvala u sessionu).
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITrenutniKorisnik, ClaimsTrenutniKorisnik>();
+// Otvaranje, osvjezavanje i zatvaranje sesije: kontroleri ne znaju da je sesija cookie (DIP).
+builder.Services.AddScoped<ISesijaKorisnika, CookieSesijaKorisnika>();
+
+// --- profil: osobni podaci i profilna slika (TIM4-6) ---
+// Tri uska sucelja, tri servisa: citanje, uredivanje podataka i slika (ISP, SRP).
+builder.Services.AddScoped<IProfilCitanje, ProfilServis>();
+builder.Services.AddScoped<IUredivanjeProfila, UredivanjeProfilaServis>();
+// Ogranicenja slike su kolekcija pravila: novo ogranicenje = nova klasa + jedan redak ovdje,
+// ProfilnaSlikaServis se ne mijenja (OCP). Pohrana je ista apstrakcija kao za materijale (DIP).
+builder.Services.AddScoped<IPraviloSlike, DopusteniFormatiSlike>();
+builder.Services.AddScoped<IPraviloSlike, NajviseDvaMbSlike>();
+builder.Services.AddScoped<IPraviloSlike, SadrzajOdgovaraSlici>();
+builder.Services.AddScoped<IProfilnaSlika, ProfilnaSlikaServis>();
 
 // Prijava putem cookieja: nakon uspjesne prijave preglednik dobiva sifrirani cookie s podacima o korisniku
 builder.Services

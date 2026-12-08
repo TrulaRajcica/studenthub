@@ -12,6 +12,9 @@ obj/
 *.db-shm
 *.db-wal
 
+# Profilne slike koje korisnici uploadaju lokalno (nisu dio koda)
+src/StudentHub.Web/wwwroot/profilne-slike/
+
 # Tajne i lokalna konfiguracija
 .env
 appsettings.Development.json

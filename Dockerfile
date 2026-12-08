@@ -21,7 +21,8 @@ COPY --from=build /aplikacija ./
 # Baza i uploadane datoteke moraju lezati na mjestu na koje aplikacija smije pisati,
 # bez obzira pokrece li posluzitelj kontejner kao root ili kao obicnog korisnika.
 # Mapa /podaci je ujedno mjesto na koje bi se kasnije prikvacio trajni disk.
-RUN mkdir -p /podaci && chmod 777 /podaci && chmod -R a+rwX /app/wwwroot/materijali
+RUN mkdir -p /podaci /app/wwwroot/profilne-slike && chmod 777 /podaci \
+    && chmod -R a+rwX /app/wwwroot/materijali /app/wwwroot/profilne-slike
 
 # Baza ide izvan /app, da je ne pregazi novi deploy.
 ENV ConnectionStrings__Default="Data Source=/podaci/studenthub.db"
