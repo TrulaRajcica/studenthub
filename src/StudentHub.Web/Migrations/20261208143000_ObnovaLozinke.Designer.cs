@@ -500,7 +500,7 @@ namespace StudentHub.Web.Migrations
                     b.HasIndex("TokenHash")
                         .IsUnique();
 
-                    b.ToTable("ZahtjeviZaObnovuLozinke");
+                    b.ToTable("ZahtjeviZaObnovu");
                 });
 
             modelBuilder.Entity("StudentHub.Web.Models.ClanTima", b =>

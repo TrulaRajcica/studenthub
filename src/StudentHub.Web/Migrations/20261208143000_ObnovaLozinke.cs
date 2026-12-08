@@ -11,7 +11,7 @@ namespace StudentHub.Web.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ZahtjeviZaObnovuLozinke",
+                name: "ZahtjeviZaObnovu",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
@@ -24,9 +24,9 @@ namespace StudentHub.Web.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ZahtjeviZaObnovuLozinke", x => x.Id);
+                    table.PrimaryKey("PK_ZahtjeviZaObnovu", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ZahtjeviZaObnovuLozinke_Korisnici_KorisnikId",
+                        name: "FK_ZahtjeviZaObnovu_Korisnici_KorisnikId",
                         column: x => x.KorisnikId,
                         principalTable: "Korisnici",
                         principalColumn: "Id",
@@ -34,13 +34,13 @@ namespace StudentHub.Web.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ZahtjeviZaObnovuLozinke_KorisnikId",
-                table: "ZahtjeviZaObnovuLozinke",
+                name: "IX_ZahtjeviZaObnovu_KorisnikId",
+                table: "ZahtjeviZaObnovu",
                 column: "KorisnikId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ZahtjeviZaObnovuLozinke_TokenHash",
-                table: "ZahtjeviZaObnovuLozinke",
+                name: "IX_ZahtjeviZaObnovu_TokenHash",
+                table: "ZahtjeviZaObnovu",
                 column: "TokenHash",
                 unique: true);
         }
@@ -49,7 +49,7 @@ namespace StudentHub.Web.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ZahtjeviZaObnovuLozinke");
+                name: "ZahtjeviZaObnovu");
         }
     }
 }
