@@ -1,0 +1,12 @@
+@model StudentHub.Web.ViewModels.AvatarModel
+@* Profilna slika ili, ako je korisnik nema, krug s inicijalima. Velicina u pikselima. *@
+@if (!string.IsNullOrEmpty(Model.Url))
+{
+    <img src="@Model.Url" alt="Profilna slika" class="rounded-circle border"
+         style="width:@(Model.Velicina)px;height:@(Model.Velicina)px;object-fit:cover;" />
+}
+else
+{
+    <span class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center fw-semibold"
+          style="width:@(Model.Velicina)px;height:@(Model.Velicina)px;font-size:@((int)(Model.Velicina * 0.4))px;">@Model.Inicijali</span>
+}

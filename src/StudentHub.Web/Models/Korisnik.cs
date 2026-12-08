@@ -23,6 +23,10 @@ public class Korisnik
     [MaxLength(500)]
     public string? Biografija { get; set; }
 
+    /// <summary>Javni URL profilne slike (TIM4-6), ili null ako korisnik nema sliku.</summary>
+    [MaxLength(500)]
+    public string? ProfilnaSlikaUrl { get; set; }
+
     public DateTime DatumRegistracije { get; set; } = DateTime.UtcNow;
 
     public string PunoIme => $"{Ime} {Prezime}";
