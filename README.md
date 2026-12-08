@@ -3,6 +3,17 @@
 Projektni zadatak iz kolegija Programsko inženjerstvo.
 Tim: Bruno Bebek · Tin Ramić · Kristijan Horvatić
 
+**Aplikacija je dostupna na:** https://studenthub-qurl.onrender.com
+
+Demo prijava: `ana@algebra.hr` / `Test123!`
+
+> Servis je na besplatnom planu: nakon 15 minuta bez prometa se uspava, pa prvo
+> otvaranje zna trajati oko minutu. Disk je privremen — baza se pri svakom
+> pokretanju iznova migrira i napuni demo podacima, a datoteke uploadane kroz
+> aplikaciju ne preživljavaju restart.
+
+Novi deploy se okida automatski pri svakom pushu u granu `main`.
+
 ---
 
 ## Preduvjeti
