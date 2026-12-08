@@ -35,7 +35,7 @@ public class FeedbackCitanjeServis : IFeedbackCitanje
 
         var komentari = await upit
             .Include(f => f.Autor)
-            .Include(f => f.Odgovori).ThenInclude(o => o.Autor)
+            .Include(f => f.Odgovori.Where(o => !o.JeObrisan)).ThenInclude(o => o.Autor)
             .OrderByDescending(f => f.DatumKreiranja)
             .ToListAsync();
 

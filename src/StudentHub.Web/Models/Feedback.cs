@@ -46,4 +46,12 @@ public class OdgovorNaFeedback
     public string Tekst { get; set; } = "";
 
     public DateTime DatumKreiranja { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Soft delete (TIM4-46): odgovor ostaje u bazi zbog povijesti, ali se ne prikazuje.
+    /// Isto ponasanje kao kod komentara (TIM4-144), da se pravila ne razilaze.
+    /// </summary>
+    public bool JeObrisan { get; set; }
+
+    public DateTime? DatumBrisanja { get; set; }
 }

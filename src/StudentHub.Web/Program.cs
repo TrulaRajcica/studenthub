@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Services;
 using StudentHub.Web.Services.Feedback;
+using StudentHub.Web.Services.Feedback.Obavijesti;
 using StudentHub.Web.Services.Feedback.Pravila;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Pravila;
@@ -80,6 +81,17 @@ builder.Services.AddScoped<IPraviloFeedbacka, JedanFeedbackPoKorisniku>();
 // Pravila izmjene i brisanja vlastitog komentara (TIM4-144).
 builder.Services.AddScoped<IPraviloIzmjene, SamoAutorSmijeMijenjati>();
 builder.Services.AddScoped<IPraviloIzmjene, ObrisanSeViseNeDira>();
+
+// --- odgovori na feedback (TIM4-46) ---
+builder.Services.AddScoped<IOdgovoriPisanje, OdgovoriPisanjeServis>();
+
+// Obavijest autoru komentara. Danas e-mail; drugi kanal = nova klasa i ovaj jedan redak (OCP).
+builder.Services.AddScoped<IObavijestOOdgovoru, EmailObavijestOOdgovoru>();
+
+builder.Services.AddScoped<IPraviloOdgovora, TekstOdgovoraJeObavezan>();
+builder.Services.AddScoped<IPraviloOdgovora, FeedbackMoraPrimatiOdgovore>();
+builder.Services.AddScoped<IPraviloBrisanjaOdgovora, SamoAutorBriseOdgovor>();
+builder.Services.AddScoped<IPraviloBrisanjaOdgovora, ObrisanOdgovorSeViseNeDira>();
 
 // --- prijava (TIM4-137) ---
 // Tko je trenutno prijavljen: ITrenutniKorisnik cita korisnika iz prijavnog cookieja
