@@ -1,11 +1,9 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentHub.Web.Data;
 using StudentHub.Web.Models;
 using StudentHub.Web.Services;
+using StudentHub.Web.Services.Racun;
 using StudentHub.Web.ViewModels;
 
 namespace StudentHub.Web.Controllers;
@@ -19,8 +17,13 @@ public class RacunController : Controller
     private static readonly string LazniHash = Lozinka.Hash("lozinka-koja-ne-pripada-nikome");
 
     private readonly StudentHubDbContext _db;
+    private readonly ISesijaKorisnika _sesija;
 
-    public RacunController(StudentHubDbContext db) => _db = db;
+    public RacunController(StudentHubDbContext db, ISesijaKorisnika sesija)
+    {
+        _db = db;
+        _sesija = sesija;
+    }
 
     // GET /Racun/Registracija
     [HttpGet]
@@ -104,18 +107,8 @@ public class RacunController : Controller
 
         // Ovdje ide provjera blokiranog korisnika (kriterij TIM4-137) kad Korisnik dobije polje za blokadu.
 
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, korisnik.Id.ToString()),
-            new(ClaimTypes.Name, korisnik.PunoIme),
-            new(ClaimTypes.Email, korisnik.Email),
-            new(ClaimTypes.Role, korisnik.Uloga.ToString())
-        };
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity));
+        // Sto sve ulazi u sesiju zna ISesijaKorisnika, ne kontroler.
+        await _sesija.PrijaviAsync(korisnik);
 
         // returnUrl smije biti samo adresa unutar ove aplikacije (zastita od preusmjeravanja na tuđu stranicu)
         if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
@@ -130,7 +123,7 @@ public class RacunController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Odjava()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await _sesija.OdjaviAsync();
         return RedirectToAction("Index", "Home");
     }
 
