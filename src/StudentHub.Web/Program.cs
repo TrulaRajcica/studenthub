@@ -8,10 +8,27 @@ using StudentHub.Web.Services.Projekti.Materijali;
 using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Posluzitelj (Render, Azure, Railway...) zada port kroz varijablu PORT.
+// Lokalno te varijable nema, pa ostaje port iz launchSettings.json (5080).
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+    builder.WebHost.UseUrls($"http://*:{port}");
+
 builder.Services.AddControllersWithViews();
+
+// Iza proxyja (TLS zavrsava na posluzitelju, do nas stize obicni http) moramo
+// vjerovati zaglavljima X-Forwarded-*, inace aplikacija misli da je zahtjev
+// dosao preko http-a i UseHttpsRedirection ga vrti u krug.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();  // proxy je unutar mreze pruzatelja usluge, adresa nam nije poznata unaprijed
+    o.KnownProxies.Clear();
+});
 
 // SQLite - baza je obicna datoteka pokraj aplikacije, ne treba instalacija
 var conn = builder.Configuration.GetConnectionString("Default")
@@ -83,6 +100,9 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
     SeedData.Pokreni(db);
 }
+
+// Mora biti prije svega ostalog: tek nakon ovoga Request.IsHttps govori istinu.
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {

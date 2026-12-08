@@ -1,0 +1,14 @@
+# Nacrt za Render. Kad se repozitorij spoji na Render, ovo je sve sto treba:
+# servis se gradi iz Dockerfilea i ponovno deploya pri svakom pushu u main.
+services:
+  - type: web
+    name: studenthub
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
