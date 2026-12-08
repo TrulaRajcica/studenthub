@@ -1,0 +1,14 @@
+# U sliku ide samo izvorni kod; sve ostalo bi je samo napuhalo.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+.git/
+.gitignore
+tests/
+docs/
+*.db
+*.db-shm
+*.db-wal
+*.md
