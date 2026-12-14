@@ -24,6 +24,9 @@ public class Projekt
     public DateTime DatumKreiranja { get; set; } = DateTime.UtcNow;
     public DateTime? DatumObjave { get; set; }
 
+    /// <summary>Zadnja izmjena naziva, opisa ili kategorije (TIM4-55). Null dok projekt nije uredivan.</summary>
+    public DateTime? DatumZadnjeIzmjene { get; set; }
+
     public int BrojPregleda { get; set; }
     public decimal? ProsjecnaOcjena { get; set; }
     public int BrojOcjena { get; set; }

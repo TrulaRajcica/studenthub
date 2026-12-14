@@ -114,6 +114,42 @@ dotnet test
 
 ---
 
+## Oblikovni obrasci
+
+Svaki član tima implementira po jedan obrazac iz svake kategorije u svom modulu.
+
+### Modul 2 - Projekti (Bruno Bebek)
+
+| Kategorija | Obrazac | Klasa |
+|---|---|---|
+| Kreacijski | Builder | `Services/Projekti/Uredivanje/IzmjenaProjekta.cs` |
+| Strukturni | Facade | `Services/Projekti/Uredivanje/UredivanjeProjektaFasada.cs` |
+| Ponašajni | Observer | `Services/Projekti/Uredivanje/Obavijesti/IPretplatnikNaPromjenuProjekta.cs` |
+
+**Builder - `IzmjenaProjekta.Graditelj`**
+Problem: izmjena projekta nosi više polja koja se ne mijenjaju uvijek sva, pa bi konstruktor s pet
+parametara bio nepregledan i lako bi se zamijenio redoslijed dvaju `string` argumenata.
+Zašto baš Builder: zahtjev se slaže imenovanim koracima (`SNazivom`, `SOpisom`, `UKategoriji`), a
+`Sagradi()` na kraju provjerava je li složen do kraja i vraća nepromjenjiv objekt. Poslovna pravila
+nad sadržajem namjerno su izvan graditelja, pa on ostaje bez ovisnosti o bazi.
+
+**Facade - `UredivanjeProjektaFasada`**
+Problem: uređivanje projekta dira tri odvojena podsustava - pravila izmjene, bazu i pretplatnike na
+promjenu. Da ih zove kontroler, morao bi znati njihov redoslijed i što se radi kad jedan zakaže.
+Zašto baš Facade: kontroler dobiva jedan ulaz (`PrimijeniAsync`) i jedan rezultat, a sve ispod ostaje
+skriveno. Fasada ne preuzima odluke podsustava - pravila i dalje odlučuju je li izmjena dopuštena, a
+pretplatnici što se događa poslije; fasada samo slaže redoslijed.
+
+**Observer - `IPretplatnikNaPromjenuProjekta`**
+Problem: nakon izmjene projekta mora se dogoditi više nepovezanih stvari (revizijski zapis, datum
+zadnje izmjene, sutra e-mail ili osvježavanje predmemorije). Da je sve to u servisu, svaka nova
+posljedica značila bi izmjenu servisa.
+Zašto baš Observer: fasada objavi događaj `PromjenaProjekta`, a pretplatnici reagiraju neovisno jedan
+o drugome. Trenutni pretplatnici su `ZapisPromjeneUDnevnik` i `OsvjeziDatumIzmjene`; treći se dodaje
+kao nova klasa i jedan redak u `Program.cs`, bez ijedne izmjene fasade.
+
+---
+
 ## Pravila rada s repozitorijem
 
 - Radi se na granama, nikad izravno na `main`
