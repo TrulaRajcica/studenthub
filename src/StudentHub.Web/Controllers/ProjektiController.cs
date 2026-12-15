@@ -6,6 +6,7 @@ using StudentHub.Web.Models;
 using StudentHub.Web.Services;
 using StudentHub.Web.Services.Feedback;
 using StudentHub.Web.Services.Projekti;
+using StudentHub.Web.Services.Projekti.Uredivanje;
 using StudentHub.Web.Services.Suradnja.Ponude;
 using StudentHub.Web.ViewModels;
 
@@ -21,6 +22,7 @@ public class ProjektiController : Controller
     private readonly IProjektCitanje _citanje;
     private readonly IProjektPisanje _pisanje;
     private readonly IUpravljanjeProjektom _upravljanje;
+    private readonly IUredivanjeProjekta _uredivanje;   // TIM4-55: fasada nad pravilima, bazom i obavijestima
     private readonly IFeedbackCitanje _feedback;   // samo citanje: ovoj stranici pisanje ne treba (ISP)
     private readonly IPonudeCitanje _ponude;       // isto tako: stranica projekta oglase samo prikazuje (TIM4-68)
     private readonly ITrenutniKorisnik _korisnik;
@@ -31,6 +33,7 @@ public class ProjektiController : Controller
 
     public ProjektiController(IProjektCitanje citanje, IProjektPisanje pisanje,
                               IUpravljanjeProjektom upravljanje,
+                              IUredivanjeProjekta uredivanje,
                               IFeedbackCitanje feedback, IPonudeCitanje ponude,
                               ITrenutniKorisnik korisnik,
                               StudentHubDbContext db, IConfiguration konfiguracija)
@@ -38,6 +41,7 @@ public class ProjektiController : Controller
         _citanje = citanje;
         _pisanje = pisanje;
         _upravljanje = upravljanje;
+        _uredivanje = uredivanje;
         _feedback = feedback;
         _ponude = ponude;
         _korisnik = korisnik;
@@ -112,6 +116,67 @@ public class ProjektiController : Controller
         }
 
         // greska: obrazac se vraca s unesenim podacima (kriterij prihvacanja)
+        model.Kategorije = await KategorijeAsync();
+        return View(model);
+    }
+
+    // GET /Projekti/Uredi/5  (TIM4-55, TIM4-62)
+    [HttpGet]
+    public async Task<IActionResult> Uredi(int id)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        var projekt = await _uredivanje.DohvatiZaUredivanjeAsync(id, vlasnikId);
+        if (projekt is null) return NotFound();
+
+        return View(new UrediProjektViewModel
+        {
+            Id = projekt.Id,
+            Naziv = projekt.Naziv,
+            Opis = projekt.Opis,
+            KategorijaId = projekt.KategorijaId,
+            JeObjavljen = projekt.JeObjavljen,
+            DatumZadnjeIzmjene = projekt.DatumZadnjeIzmjene,
+            Kategorije = await KategorijeAsync()
+        });
+    }
+
+    // POST /Projekti/Uredi/5  (TIM4-55, TIM4-62)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Uredi(UrediProjektViewModel model)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        if (ModelState.IsValid)
+        {
+            // Builder: zahtjev se slaze korak po korak, provjera potpunosti je u Sagradi()
+            var izmjena = IzmjenaProjekta.Za(model.Id, vlasnikId)
+                                         .SNazivom(model.Naziv)
+                                         .SOpisom(model.Opis)
+                                         .UKategoriji(model.KategorijaId)
+                                         .Sagradi();
+
+            // Facade: jedan poziv pokriva pravila, spremanje i obavijesti
+            var rezultat = await _uredivanje.PrimijeniAsync(izmjena);
+
+            if (rezultat.Uspjeh)
+            {
+                TempData["Poruka"] = "Izmjene su spremljene.";
+                return RedirectToAction(nameof(MojiProjekti));
+            }
+
+            // Greska vezana uz polje obrasca prikazuje se uz to polje; sve ostalo
+            // (npr. projekt vise ne postoji) ide u sazetak iznad obrasca, inace bi se izgubilo.
+            var polje = rezultat.Polje is nameof(model.Naziv) or nameof(model.Opis) or nameof(model.KategorijaId)
+                ? rezultat.Polje
+                : string.Empty;
+
+            ModelState.AddModelError(polje, rezultat.Greska ?? "Spremanje nije uspjelo.");
+        }
+
         model.Kategorije = await KategorijeAsync();
         return View(model);
     }

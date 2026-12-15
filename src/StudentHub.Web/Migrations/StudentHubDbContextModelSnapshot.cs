@@ -375,6 +375,9 @@ namespace StudentHub.Web.Migrations
                     b.Property<DateTime?>("DatumObjave")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DatumZadnjeIzmjene")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("JeObjavljen")
                         .HasColumnType("INTEGER");
 

@@ -9,6 +9,9 @@ using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Pravila;
 using StudentHub.Web.Services.Projekti.Materijali;
 using StudentHub.Web.Services.Projekti.Status;
+using StudentHub.Web.Services.Projekti.Uredivanje;
+using StudentHub.Web.Services.Projekti.Uredivanje.Obavijesti;
+using StudentHub.Web.Services.Projekti.Uredivanje.Pravila;
 using StudentHub.Web.Services.Pohrana;
 using StudentHub.Web.Services.Profil;
 using StudentHub.Web.Services.Profil.Privatnost;
@@ -64,6 +67,19 @@ builder.Services.AddScoped<IProjektPisanje>(sp => sp.GetRequiredService<ProjektS
 builder.Services.AddScoped<IPraviloStatusa, StatusMoraBitiPoznat>();
 builder.Services.AddScoped<IPraviloStatusa, ArhiviranSeNeVracaUIzradu>();
 builder.Services.AddScoped<IUpravljanjeProjektom, UpravljanjeProjektomServis>();
+
+// --- uredivanje projekta (TIM4-55) ---
+// Oblikovni obrasci modula 2: Builder (IzmjenaProjekta), Facade (UredivanjeProjektaFasada)
+// i Observer (IPretplatnikNaPromjenuProjekta).
+builder.Services.AddScoped<IPraviloIzmjeneProjekta, KategorijaIzmjeneMoraPostojati>();
+builder.Services.AddScoped<IPraviloIzmjeneProjekta, NoviNazivOstajeJedinstven>();
+
+// Pretplatnici na promjenu projekta. Novi pretplatnik = nova klasa + jedan redak ovdje,
+// fasada se ne mijenja (OCP).
+builder.Services.AddScoped<IPretplatnikNaPromjenuProjekta, ZapisPromjeneUDnevnik>();
+builder.Services.AddScoped<IPretplatnikNaPromjenuProjekta, OsvjeziDatumIzmjene>();
+
+builder.Services.AddScoped<IUredivanjeProjekta, UredivanjeProjektaFasada>();
 
 // --- demonstracijski materijali (TIM4-61) ---
 // Pohrana je iza sucelja: lokalni disk danas, cloud sutra, bez izmjene servisa (DIP).
