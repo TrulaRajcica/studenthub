@@ -11,6 +11,8 @@ using StudentHub.Web.Services.Projekti.Materijali;
 using StudentHub.Web.Services.Projekti.Status;
 using StudentHub.Web.Services.Pohrana;
 using StudentHub.Web.Services.Profil;
+using StudentHub.Web.Services.Profil.Privatnost;
+using StudentHub.Web.Services.Profil.Privatnost.Strategije;
 using StudentHub.Web.Services.Racun;
 using StudentHub.Web.Services.Oglasi;
 using StudentHub.Web.Services.Oglasi.Pravila;
@@ -142,6 +144,22 @@ builder.Services.AddScoped<IPraviloSlike, DopusteniFormatiSlike>();
 builder.Services.AddScoped<IPraviloSlike, NajviseDvaMbSlike>();
 builder.Services.AddScoped<IPraviloSlike, SadrzajOdgovaraSlici>();
 builder.Services.AddScoped<IProfilnaSlika, ProfilnaSlikaServis>();
+
+// --- privatnost i vidljivost profila (TIM4-138) ---
+// Singleton: katalog razina je nepromjenjiv i cita se na vise mjesta, pa ga cijela aplikacija dijeli.
+builder.Services.AddSingleton<IKatalogRazinaVidljivosti, KatalogRazinaVidljivosti>();
+// Strategy: po jedna klasa po razini. Nova razina = nova klasa + jedan redak ovdje (OCP).
+builder.Services.AddSingleton<IStrategijaVidljivosti, SviVide>();
+builder.Services.AddSingleton<IStrategijaVidljivosti, SamoPrijavljeni>();
+builder.Services.AddSingleton<IStrategijaVidljivosti, SamoSuradnici>();
+builder.Services.AddSingleton<IStrategijaVidljivosti, Nitko>();
+builder.Services.AddSingleton<IProvjeraVidljivosti, ProvjeraVidljivosti>();
+// Decorator se ne registrira: omotace slaze SastavljacPrikaza po postavkama svakog profila.
+builder.Services.AddScoped<IProvjeraSuradnje, ProvjeraSuradnje>();
+builder.Services.AddScoped<ISastavljacPrikaza, SastavljacPrikaza>();
+builder.Services.AddScoped<IPostavkePrivatnosti, PostavkePrivatnostiServis>();
+builder.Services.AddScoped<IPregledProfila, PregledProfilaServis>();
+builder.Services.AddScoped<IPretragaKorisnika, PretragaKorisnikaServis>();
 
 // --- vjestine korisnika (TIM4-59, TIM4-72) ---
 // Popis vjestina je zajednicki za profil i oglase, zato je iza vlastitog sucelja (ISP).

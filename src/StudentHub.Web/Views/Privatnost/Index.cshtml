@@ -1,0 +1,50 @@
+@using StudentHub.Web.ViewModels
+@model PrivatnostViewModel
+@{
+    ViewData["Title"] = "Privatnost profila";
+
+    // Naziv polja mora odgovarati svojstvu u PrivatnostViewModel da ga model binding prepozna.
+    var polja = new[]
+    {
+        (Naziv: nameof(Model.Profil), Oznaka: "Tko smije otvoriti moj profil", Vrijednost: Model.Profil),
+        (Naziv: nameof(Model.Email), Oznaka: "E-mail adresa", Vrijednost: Model.Email),
+        (Naziv: nameof(Model.Vjestine), Oznaka: "Vještine", Vrijednost: Model.Vjestine),
+        (Naziv: nameof(Model.Projekti), Oznaka: "Objavljeni projekti", Vrijednost: Model.Projekti)
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-1">Privatnost profila</h1>
+        <p class="text-muted">Odaberi tko smije vidjeti pojedini dio tvog profila. Ti uvijek vidiš sve svoje.</p>
+        <hr class="mb-4" />
+
+        @if (TempData["Poruka"] is string poruka)
+        {
+            <div class="alert alert-success">@poruka</div>
+        }
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <form asp-action="Index" method="post">
+            @foreach (var polje in polja)
+            {
+                <div class="mb-3">
+                    <label for="@polje.Naziv" class="form-label fw-semibold">@polje.Oznaka</label>
+                    <select id="@polje.Naziv" name="@polje.Naziv" class="form-select">
+                        @foreach (var razina in Model.Razine)
+                        {
+                            <option value="@razina.Razina" selected="@(razina.Razina == polje.Vrijednost)">
+                                @razina.Naziv — @razina.Opis
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Spremi</button>
+                <a asp-controller="Profil" asp-action="Index" class="btn btn-outline-secondary">Natrag na profil</a>
+            </div>
+        </form>
+    </div>
+</div>

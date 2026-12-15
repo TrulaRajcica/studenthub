@@ -95,6 +95,26 @@ Obnova__JavniUrl=https://studenthub-qurl.onrender.com   # iz njega se grade pove
 
 ---
 
+## Oblikovni obrasci: privatnost i vidljivost profila (TIM4-138)
+
+Student bira tko smije vidjeti koji dio njegovog profila (stranica `/Privatnost`). Postavke se
+poštuju na tuđem profilu (`/Korisnici/Profil/{id}`) i u pretrazi korisnika (`/Korisnici`).
+Razine: javno, samo prijavljeni, samo suradnici (dijele barem jedan projekt) i privatno.
+Vlasnik uvijek vidi sve svoje.
+
+| Obrazac | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|
+| Singleton (kreacijski) | `KatalogRazinaVidljivosti` | Popis razina i zadane vrijednosti čitaju obrazac privatnosti, provjera spremanja i odabir strategije. | Podaci su nepromjenjivi i isti za sve, pa je jedna dijeljena instanca dovoljna i sigurna za više niti. Registrirana je kao `AddSingleton` u `Program.cs`, a klijenti ovise o sučelju `IKatalogRazinaVidljivosti`, pa se u testu može zamijeniti. |
+| Decorator (strukturni) | `SakrijEmail`, `SakrijVjestine`, `SakrijProjekte` nad `IPrikazProfila` | Svaki profil ima drukčiju kombinaciju skrivenih dijelova. | Svaka postavka je jedan omotač koji skriva jedan dio, a omotači se slažu u bilo kojoj kombinaciji. Bez obrasca bi trebala klasa za svaku kombinaciju (2³ = 8) ili niz `if` uvjeta u prikazu. |
+| Strategy (ponašajni) | `SviVide`, `SamoPrijavljeni`, `SamoSuradnici`, `Nitko` (`IStrategijaVidljivosti`) | Pravilo "tko smije vidjeti" ovisi o razini vidljivosti. | `ProvjeraVidljivosti` bira strategiju po razini umjesto lanca uvjeta. Nova razina je nova klasa i jedan redak u `Program.cs`, a servisi se ne mijenjaju (OCP). |
+
+Kako rade zajedno: `SastavljacPrikaza` za gledatelja pita strategiju smije li vidjeti svaki dio, a za
+svaki dio koji ne smije omota prikaz odgovarajućim dekoratorom.
+Pretraga traži samo po imenu i prezimenu (ne po e-mailu), da se skriveni
+e-mail ne može otkriti pogađanjem.
+
+---
+
 ## Resetiranje baze
 
 Ako baza dođe u neispravno stanje, obriši datoteku i pokreni ponovno:

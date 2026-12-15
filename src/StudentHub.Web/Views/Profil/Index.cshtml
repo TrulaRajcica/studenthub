@@ -22,7 +22,10 @@
                 <div class="text-muted">@Model.Profil.Email</div>
                 <div class="text-muted small">Član od @Model.Profil.DatumRegistracije.ToString("dd.MM.yyyy.")</div>
             </div>
-            <a asp-action="Uredi" class="btn btn-primary">Uredi profil</a>
+            <div class="d-flex flex-column gap-2">
+                <a asp-action="Uredi" class="btn btn-primary">Uredi profil</a>
+                <a asp-controller="Privatnost" asp-action="Index" class="btn btn-outline-secondary">Privatnost</a>
+            </div>
         </div>
 
         <hr class="mb-4" />

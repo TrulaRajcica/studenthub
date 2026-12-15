@@ -29,6 +29,16 @@ public class Korisnik
 
     public DateTime DatumRegistracije { get; set; } = DateTime.UtcNow;
 
+    // --- postavke privatnosti (TIM4-138) ---
+    // Zadane vrijednosti moraju ostati jednake onima u KatalogRazinaVidljivosti (to cuva test).
+
+    /// <summary>Tko uopce smije otvoriti profil.</summary>
+    public RazinaVidljivosti VidljivostProfila { get; set; } = RazinaVidljivosti.Javno;
+
+    public RazinaVidljivosti VidljivostEmaila { get; set; } = RazinaVidljivosti.SamoPrijavljeni;
+    public RazinaVidljivosti VidljivostVjestina { get; set; } = RazinaVidljivosti.Javno;
+    public RazinaVidljivosti VidljivostProjekata { get; set; } = RazinaVidljivosti.Javno;
+
     public string PunoIme => $"{Ime} {Prezime}";
 
     public ICollection<Projekt> Projekti { get; set; } = new List<Projekt>();
