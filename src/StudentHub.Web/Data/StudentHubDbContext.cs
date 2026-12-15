@@ -99,6 +99,10 @@ public class StudentHubDbContext : DbContext
 
         // --- enumi kao tekst u bazi, citljivije pri pregledu ---
         b.Entity<Korisnik>().Property(k => k.Uloga).HasConversion<string>().HasMaxLength(20);
+        b.Entity<Korisnik>().Property(k => k.VidljivostProfila).HasConversion<string>().HasMaxLength(20);
+        b.Entity<Korisnik>().Property(k => k.VidljivostEmaila).HasConversion<string>().HasMaxLength(20);
+        b.Entity<Korisnik>().Property(k => k.VidljivostVjestina).HasConversion<string>().HasMaxLength(20);
+        b.Entity<Korisnik>().Property(k => k.VidljivostProjekata).HasConversion<string>().HasMaxLength(20);
         b.Entity<Projekt>().Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
         b.Entity<Oglas>().Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
         b.Entity<Ponuda>().Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
