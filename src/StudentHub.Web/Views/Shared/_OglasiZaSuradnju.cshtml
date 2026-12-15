@@ -1,0 +1,66 @@
+@model StudentHub.Web.ViewModels.OglasiZaSuradnjuVm
+@*
+    Sekcija "Traže se suradnici" na stranici projekta (TIM4-68).
+    Montira se kao partial, pa stranica projekta ostaje netaknuta osim jednog retka.
+    Cijeli sadrzaj je u @if, a ne u ranom return: return u Razor bloku ne prekida prikaz.
+*@
+@{
+    // Nakon odbijene provjere korisnik se vraca ovdje: tekst koji je napisao vraca se u obrazac.
+    var odbijeniOglas = TempData["PonudaOglasId"] as int?;
+    var odbijenaPoruka = TempData["PonudaPoruka"] as string ?? "";
+}
+
+@if (Model.Oglasi.Count > 0)
+{
+    <h2 class="h4 mb-3">Traže se suradnici</h2>
+
+    <div class="vstack gap-3 mb-4">
+        @foreach (var stavka in Model.Oglasi)
+        {
+            var oglas = stavka.Oglas;
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h3 class="h5 card-title mb-0">@oglas.NazivUloge</h3>
+                        <span class="badge bg-light text-dark border">
+                            @oglas.BrojSlobodnihMjesta od @oglas.BrojMjesta mjesta
+                        </span>
+                    </div>
+
+                    <p class="card-text text-muted small">@oglas.Opis</p>
+
+                    @if (oglas.TrazeneVjestine.Any())
+                    {
+                        <div class="mb-3">
+                            @foreach (var tv in oglas.TrazeneVjestine)
+                            {
+                                <span class="badge rounded-pill bg-light text-dark border me-1">@tv.Vjestina?.Naziv</span>
+                            }
+                        </div>
+                    }
+
+                    @if (Model.SmijePoslati(stavka))
+                    {
+                        <form asp-controller="Ponude" asp-action="Posalji" method="post">
+                            <input type="hidden" name="OglasId" value="@oglas.Id" />
+                            <input type="hidden" name="ProjektId" value="@Model.ProjektId" />
+
+                            <div class="mb-2">
+                                <label class="form-label small" for="poruka-@oglas.Id">Popratna poruka</label>
+                                <textarea class="form-control" id="poruka-@oglas.Id" name="Poruka" rows="3"
+                                          maxlength="1000" required
+                                          placeholder="Zašto si dobar izbor za ovu ulogu?">@(odbijeniOglas == oglas.Id ? odbijenaPoruka : "")</textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-sm btn-primary">Pošalji ponudu</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">@Model.RazlogBezObrasca(stavka)</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

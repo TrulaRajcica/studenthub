@@ -4,6 +4,9 @@ using StudentHub.Web.Data;
 using StudentHub.Web.Models;
 using StudentHub.Web.Services.Feedback;
 using StudentHub.Web.Services.Feedback.Pravila;
+using StudentHub.Web.Services.Suradnja.Ponude;
+using StudentHub.Web.Services.Suradnja.Ponude.Obavijesti;
+using StudentHub.Web.Services.Suradnja.Ponude.Pravila;
 
 namespace StudentHub.Tests;
 
@@ -101,6 +104,82 @@ public sealed class TestBaza : IDisposable
     /// <summary>Servis pisanja bez ijednog pravila - pokazuje da servis ne ovisi o njima.</summary>
     public IFeedbackPisanje PisanjeBezPravila() => new FeedbackPisanjeServis(
         Db, Prosjek(), Array.Empty<IPraviloFeedbacka>(), Array.Empty<IPraviloIzmjene>());
+
+    // --- suradnja: oglasi i ponude (TIM4-68) ---
+
+    /// <summary>Oglas na Aninu projektu. Ivan je u testovima kandidat, Ana vlasnica.</summary>
+    public Oglas DodajOglas(int brojMjesta = 1,
+                            StatusOglasa status = StatusOglasa.Otvoren,
+                            Projekt? projekt = null)
+    {
+        var oglas = new Oglas
+        {
+            ProjektId = (projekt ?? Projekt).Id,
+            NazivUloge = "Frontend developer",
+            Opis = "Tražimo nekoga za korisničko sučelje.",
+            BrojMjesta = brojMjesta,
+            BrojSlobodnihMjesta = brojMjesta,
+            Status = status
+        };
+
+        Db.Oglasi.Add(oglas);
+        Db.SaveChanges();
+        return oglas;
+    }
+
+    /// <summary>Upisuje ponudu izravno u bazu, bez prolaska kroz servis.</summary>
+    public Ponuda DodajPonudu(Oglas oglas, Korisnik kandidat,
+                              StatusPonude status = StatusPonude.NaCekanju,
+                              string poruka = "Postojeća poruka")
+    {
+        var ponuda = new Ponuda
+        {
+            OglasId = oglas.Id, KandidatId = kandidat.Id,
+            Poruka = poruka, Status = status
+        };
+
+        Db.Ponude.Add(ponuda);
+        Db.SaveChanges();
+        return ponuda;
+    }
+
+    /// <summary>Upisuje korisnika u tim projekta.</summary>
+    public void DodajUTim(Korisnik korisnik, Projekt? projekt = null)
+    {
+        Db.ClanoviTima.Add(new ClanTima
+        {
+            ProjektId = (projekt ?? Projekt).Id,
+            KorisnikId = korisnik.Id
+        });
+        Db.SaveChanges();
+    }
+
+    /// <summary>Slanje ponude s punim skupom pravila, istim kao u Program.cs.</summary>
+    public SlanjePonude Slanje(ObavjestavacVlasnika obavjestavac) => new(
+        Db,
+        obavjestavac,
+        new IPraviloSlanja[]
+        {
+            new PorukaJeObavezna(),
+            new OglasMoraBitiOtvoren(),
+            new NeMozeNaVlastitiProjekt(),
+            new ClanTimaNeSaljePonudu(),
+            new JednaAktivnaPonudaPoOglasu()
+        });
+
+    /// <summary>Slanje bez ijednog pravila - pokazuje da kostur obrade ne ovisi o njima.</summary>
+    public SlanjePonude SlanjeBezPravila(ObavjestavacVlasnika obavjestavac) =>
+        new(Db, obavjestavac, Array.Empty<IPraviloSlanja>());
+
+    /// <summary>Povlacenje ponude s punim skupom pravila, istim kao u Program.cs.</summary>
+    public PovlacenjePonude Povlacenje(ObavjestavacVlasnika obavjestavac) => new(
+        Db,
+        obavjestavac,
+        new IPraviloPovlacenja[]
+        {
+            new SamoKandidatPovlaciSvoju(),
+            new PovlaciSeSamoPonudaNaCekanju()
+        });
 
     /// <summary>Id zadnje objavljenog feedbacka na testnom projektu.</summary>
     public async Task<int> ZadnjiFeedbackIdAsync() =>

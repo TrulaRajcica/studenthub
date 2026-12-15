@@ -7,6 +7,7 @@ using StudentHub.Web.Services;
 using StudentHub.Web.Services.Feedback;
 using StudentHub.Web.Services.Projekti;
 using StudentHub.Web.Services.Projekti.Uredivanje;
+using StudentHub.Web.Services.Suradnja.Ponude;
 using StudentHub.Web.ViewModels;
 
 namespace StudentHub.Web.Controllers;
@@ -23,6 +24,7 @@ public class ProjektiController : Controller
     private readonly IUpravljanjeProjektom _upravljanje;
     private readonly IUredivanjeProjekta _uredivanje;   // TIM4-55: fasada nad pravilima, bazom i obavijestima
     private readonly IFeedbackCitanje _feedback;   // samo citanje: ovoj stranici pisanje ne treba (ISP)
+    private readonly IPonudeCitanje _ponude;       // isto tako: stranica projekta oglase samo prikazuje (TIM4-68)
     private readonly ITrenutniKorisnik _korisnik;
     private readonly StudentHubDbContext _db;   // samo za sifrarnik kategorija u obrascu
 
@@ -32,7 +34,8 @@ public class ProjektiController : Controller
     public ProjektiController(IProjektCitanje citanje, IProjektPisanje pisanje,
                               IUpravljanjeProjektom upravljanje,
                               IUredivanjeProjekta uredivanje,
-                              IFeedbackCitanje feedback, ITrenutniKorisnik korisnik,
+                              IFeedbackCitanje feedback, IPonudeCitanje ponude,
+                              ITrenutniKorisnik korisnik,
                               StudentHubDbContext db, IConfiguration konfiguracija)
     {
         _citanje = citanje;
@@ -40,6 +43,7 @@ public class ProjektiController : Controller
         _upravljanje = upravljanje;
         _uredivanje = uredivanje;
         _feedback = feedback;
+        _ponude = ponude;
         _korisnik = korisnik;
         _db = db;
         _poStranici = Math.Max(1, konfiguracija.GetValue("Projekti:PoStranici", 12));
@@ -72,6 +76,9 @@ public class ProjektiController : Controller
 
         // TIM4-187, TIM4-168: feedback na stranici projekta
         ViewData["Feedback"] = await _feedback.DohvatiZaProjektAsync(id, _korisnik.Id, ocjena);
+
+        // TIM4-68: otvoreni oglasi i obrazac za slanje ponude za suradnju
+        ViewData["Oglasi"] = await _ponude.ZaProjektAsync(id, _korisnik.Id);
 
         return View(projekt);
     }

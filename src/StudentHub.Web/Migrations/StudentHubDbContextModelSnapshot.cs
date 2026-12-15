@@ -351,7 +351,8 @@ namespace StudentHub.Web.Migrations
                     b.HasIndex("KandidatId");
 
                     b.HasIndex("OglasId", "KandidatId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'NaCekanju'");
 
                     b.ToTable("Ponude");
                 });
