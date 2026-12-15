@@ -90,6 +90,14 @@
             </ul>
         }
 
+        @* TIM4-68: oglasi za suradnju i slanje ponude *@
+        @if (ViewData["Oglasi"] is StudentHub.Web.ViewModels.OglasiZaSuradnjuVm oglasiVm
+             && oglasiVm.Oglasi.Count > 0)
+        {
+            <hr class="my-4" />
+            <partial name="_OglasiZaSuradnju" model="oglasiVm" />
+        }
+
         @* TIM4-41 / TIM4-187: feedback na stranici projekta *@
         @if (ViewData["Feedback"] is StudentHub.Web.Models.ViewModels.FeedbackProjektaVm feedbackVm)
         {

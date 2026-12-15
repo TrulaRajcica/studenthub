@@ -48,8 +48,14 @@ public class StudentHubDbContext : DbContext
             .IsUnique()
             .HasFilter("\"JeObrisan\" = 0");
 
-        // isti kandidat ne moze dvaput na isti oglas
-        b.Entity<Ponuda>().HasIndex(p => new { p.OglasId, p.KandidatId }).IsUnique();
+        // Jedna AKTIVNA ponuda po kandidatu na istom oglasu (TIM4-68, TIM4-76).
+        // Filtar je bitan: nakon povlacenja (Povucena) ili odbijanja kandidat se smije
+        // ponovno prijaviti, inace bi mu baza to zauvijek zabranila.
+        // Status je u bazi tekst (vidi HasConversion<string> nize), pa se i filtar pise tekstom.
+        b.Entity<Ponuda>()
+            .HasIndex(p => new { p.OglasId, p.KandidatId })
+            .IsUnique()
+            .HasFilter("\"Status\" = 'NaCekanju'");
 
         // isti korisnik je clan tima projekta samo jednom
         b.Entity<ClanTima>().HasIndex(c => new { c.ProjektId, c.KorisnikId }).IsUnique();

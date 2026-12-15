@@ -16,6 +16,9 @@ using StudentHub.Web.Services.Profil.Privatnost.Strategije;
 using StudentHub.Web.Services.Racun;
 using StudentHub.Web.Services.Oglasi;
 using StudentHub.Web.Services.Oglasi.Pravila;
+using StudentHub.Web.Services.Suradnja.Ponude;
+using StudentHub.Web.Services.Suradnja.Ponude.Obavijesti;
+using StudentHub.Web.Services.Suradnja.Ponude.Pravila;
 using StudentHub.Web.Services.Vjestine;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -177,6 +180,31 @@ builder.Services.AddScoped<IPraviloOglasa, BrojMjestaJeRazuman>();
 builder.Services.AddScoped<IPraviloOglasa, BaremJednaTrazenaVjestina>();
 builder.Services.AddScoped<IPraviloOglasa, TrazeneVjestineMorajuPostojati>();
 builder.Services.AddScoped<IPraviloOglasa, SamoVlasnikObjavljenogProjekta>();
+
+// --- ponude za suradnju (TIM4-68) ---
+// Oblikovni obrasci modula 3: Factory Method (ObavjestavacVlasnika),
+// Adapter (EmailKanalAdapter) i Template Method (ObradaPonude).
+builder.Services.AddScoped<IPonudeCitanje, PonudeCitanjeServis>();
+
+// Dva podrazreda istog kostura (Template Method). Kontroler zove PosaljiAsync i PovuciAsync,
+// a redoslijed koraka zivi samo u ObradaPonude.
+builder.Services.AddScoped<SlanjePonude>();
+builder.Services.AddScoped<PovlacenjePonude>();
+
+// Factory Method: ovaj redak bira kanal obavijesti za cijelu aplikaciju.
+// Zamjena na DnevnikObavjestavacVlasnika ne trazi nijednu drugu izmjenu.
+builder.Services.AddScoped<ObavjestavacVlasnika, EmailObavjestavacVlasnika>();
+
+// Pravila slanja. Novo pravilo = nova klasa + jedan redak ovdje (OCP).
+builder.Services.AddScoped<IPraviloSlanja, PorukaJeObavezna>();
+builder.Services.AddScoped<IPraviloSlanja, OglasMoraBitiOtvoren>();
+builder.Services.AddScoped<IPraviloSlanja, NeMozeNaVlastitiProjekt>();
+builder.Services.AddScoped<IPraviloSlanja, ClanTimaNeSaljePonudu>();
+builder.Services.AddScoped<IPraviloSlanja, JednaAktivnaPonudaPoOglasu>();
+
+// Pravila povlacenja su zasebna kolekcija: rade s postojecom ponudom, ne s oglasom (ISP).
+builder.Services.AddScoped<IPraviloPovlacenja, SamoKandidatPovlaciSvoju>();
+builder.Services.AddScoped<IPraviloPovlacenja, PovlaciSeSamoPonudaNaCekanju>();
 // Pravila odabira su kolekcija: novo pravilo = nova klasa + jedan redak ovdje (OCP).
 builder.Services.AddScoped<IPraviloOdabiraVjestina, SveVjestineMorajuPostojati>();
 // Jedan servis, dva uska sucelja (isti obrazac kao ProjektServis): citanje i uredivanje.

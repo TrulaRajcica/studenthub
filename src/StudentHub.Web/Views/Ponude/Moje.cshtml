@@ -1,0 +1,72 @@
+@model IReadOnlyList<StudentHub.Web.ViewModels.MojaPonudaVm>
+@{
+    ViewData["Title"] = "Moje ponude";
+}
+
+<h1 class="mb-3">Moje ponude</h1>
+
+@if (TempData["Poruka"] is string poruka)
+{
+    <div class="alert alert-success" role="status">@poruka</div>
+}
+@if (TempData["Greska"] is string greska)
+{
+    <div class="alert alert-danger" role="alert">@greska</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-light border text-center py-5">
+        <p class="mb-0 text-muted">Još nisi poslao nijednu ponudu za suradnju.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Projekt</th>
+                    <th scope="col">Uloga</th>
+                    <th scope="col">Poslano</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ponuda in Model)
+                {
+                    var (boja, naziv) = ponuda.Status switch
+                    {
+                        StudentHub.Web.Models.StatusPonude.NaCekanju  => ("bg-warning text-dark", "Na čekanju"),
+                        StudentHub.Web.Models.StatusPonude.Prihvacena => ("bg-success", "Prihvaćena"),
+                        StudentHub.Web.Models.StatusPonude.Odbijena   => ("bg-secondary", "Odbijena"),
+                        _                                             => ("bg-light text-dark border", "Povučena")
+                    };
+
+                    <tr>
+                        <td>
+                            <a asp-controller="Projekti" asp-action="Detalji" asp-route-id="@ponuda.ProjektId">@ponuda.NazivProjekta</a>
+                            @if (!string.IsNullOrWhiteSpace(ponuda.Poruka))
+                            {
+                                <span class="d-block text-muted small">@ponuda.Poruka</span>
+                            }
+                        </td>
+                        <td>@ponuda.NazivUloge</td>
+                        <td class="text-nowrap small text-muted">@ponuda.DatumSlanja.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")</td>
+                        <td><span class="badge @boja">@naziv</span></td>
+                        <td class="text-end">
+                            @if (ponuda.SmijePovuci)
+                            {
+                                <form asp-controller="Ponude" asp-action="Povuci" asp-route-ponudaId="@ponuda.PonudaId"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Povuci</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

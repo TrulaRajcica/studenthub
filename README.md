@@ -115,6 +115,32 @@ e-mail ne može otkriti pogađanjem.
 
 ---
 
+## Oblikovni obrasci: ponuda za suradnju (TIM4-68)
+
+Student na stranici tuđeg projekta vidi sekciju „Traže se suradnici", pošalje ponudu s popratnom
+porukom, a svoje ponude povlači na `/Ponude/Moje`. Vlasnik projekta dobiva obavijest i kad ponuda
+stigne i kad se povuče.
+
+| Obrazac | Klasa | Problem koji rješava | Zašto baš taj obrazac |
+|---|---|---|---|
+| Factory Method (kreacijski) | `ObavjestavacVlasnika.KreirajKanal()`, podrazredi `EmailObavjestavacVlasnika` i `DnevnikObavjestavacVlasnika` | Vlasnik mora dobiti obavijest, ali kanal nije isti svugdje: u razvoju je dovoljan zapis u dnevnik, u pogonu ide e-mail, sutra može doći obavijest u aplikaciji. | Nadrazred zna *kada* treba kanal i što u poruci piše, podrazred bira *koji* je kanal. Novi kanal je novi podrazred i jedan redak u `Program.cs`, a `ObavjestavacVlasnika` se ne dira (OCP). `ObavijestiAsync` namjerno nije `virtual`: podrazred smije promijeniti kanal, ali ne i tekst ni to da greška u slanju ne ruši ponudu. |
+| Adapter (strukturni) | `EmailKanalAdapter` nad postojećim `IEmailPosiljatelj` | Obavijesti trebaju kanal koji prima gotovu poruku (`IKanalObavijesti`), a `IEmailPosiljatelj` iz TIM4-188 traži primatelja, predmet i tijelo odvojeno. Pošiljatelja ne smijemo mijenjati — koriste ga obnova lozinke i obavijesti o odgovorima na feedback. | Adapter implementira *naše* sučelje, a unutra drži *tuđi* objekt i prevodi poziv. Prijevod je jedino što radi: ne formatira tekst, ne odlučuje šalje li se obavijest i ne hvata iznimke. Cijeli adapter je jedan redak. |
+| Template Method (ponašajni) | `ObradaPonude`, podrazredi `SlanjePonude` i `PovlacenjePonude` | Slanje i povlačenje su isti tijek: provjeri pravila → promijeni ponudu → spremi → obavijesti vlasnika. Napisani kao dva zasebna servisa, taj bi tijek postojao dvaput i popravak u jednom lako bi se zaboravio u drugom. | Redoslijed koraka stoji na jednom mjestu (`ObradiAsync`), a podrazredi popunjavaju dva koraka koja se stvarno razlikuju (`PripremiAsync`, `PrimijeniPromjenu`). `ObradiAsync` nije `virtual`, pa podrazred smije promijeniti korake, ali ne i njihov redoslijed. |
+
+Kako rade zajedno: `SlanjePonude` i `PovlacenjePonude` dijele kostur iz `ObradaPonude`, koji na kraju
+pozove `ObavjestavacVlasnika`; on od tvorničke metode zatraži kanal, a u pogonu je taj kanal adapter
+nad postojećim pošiljateljem e-maila.
+
+Pravila su odvojene klase (`Services/Suradnja/Ponude/Pravila/`) i ubrizgavaju se kao `IEnumerable<…>`,
+isto kao kod feedbacka: novo pravilo je nova klasa i jedan redak u `Program.cs`.
+
+Pravilo „najviše jedna **aktivna** ponuda po kandidatu na istom oglasu" stoji na dva mjesta — u
+`JednaAktivnaPonudaPoOglasu` da korisnik dobije poruku, i u bazi kao djelomičan jedinstven indeks
+(migracija `JednaAktivnaPonuda`) da dva istovremena zahtjeva ne provuku dvije ponude. Filtar
+`Status = 'NaCekanju'` je bitan: nakon povlačenja ili odbijanja kandidat se smije ponovno prijaviti.
+
+---
+
 ## Resetiranje baze
 
 Ako baza dođe u neispravno stanje, obriši datoteku i pokreni ponovno:
