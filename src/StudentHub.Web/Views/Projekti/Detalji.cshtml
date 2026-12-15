@@ -125,8 +125,14 @@
                     <dd class="col-5 text-end mb-1">@Model.BrojOcjena</dd>
 
                     <dt class="col-7 fw-normal text-muted">Objavljen</dt>
-                    <dd class="col-5 text-end mb-0">
+                    <dd class="col-5 text-end mb-1">
                         @(Model.DatumObjave?.ToString("d. M. yyyy.") ?? "—")
+                    </dd>
+
+                    @* TIM4-55: izmjene su odmah vidljive na stranici projekta *@
+                    <dt class="col-7 fw-normal text-muted">Zadnja izmjena</dt>
+                    <dd class="col-5 text-end mb-0">
+                        @(Model.DatumZadnjeIzmjene?.ToLocalTime().ToString("d. M. yyyy.") ?? "—")
                     </dd>
                 </dl>
             </div>

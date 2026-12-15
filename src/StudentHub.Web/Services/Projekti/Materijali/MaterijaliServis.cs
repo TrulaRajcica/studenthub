@@ -80,12 +80,38 @@ public class MaterijaliServis : IMaterijaliProjekta
         return RezultatMaterijala.Ok;
     }
 
+    public async Task<RezultatMaterijala> ZamijeniDatotekuAsync(int materijalId, int vlasnikId,
+                                                                Stream sadrzaj, string naziv, long velicina)
+    {
+        var materijal = await MojAsync(materijalId, vlasnikId);
+        if (materijal is null) return RezultatMaterijala.Problem("Materijal ne postoji ili nije tvoj.");
+
+        if (materijal.Tip == TipMaterijala.Repozitorij)
+            return RezultatMaterijala.Problem("Poveznica se ne zamjenjuje datotekom. Obriši je i dodaj novu.");
+
+        var predlozena = new PredlozenaDatoteka(naziv, velicina);
+        foreach (var pravilo in _pravila)
+        {
+            var greska = pravilo.Provjeri(predlozena);
+            if (greska is not null) return RezultatMaterijala.Problem(greska);
+        }
+
+        // nova se sprema prije brisanja stare: ako spremanje padne, stara ostaje netaknuta
+        var spremljena = await _pohrana.SpremiAsync(sadrzaj, naziv, Mapa);
+        var staraDatoteka = materijal.Url;
+
+        materijal.Url = spremljena.Url;
+        materijal.NazivDatoteke = spremljena.NazivDatoteke;
+        materijal.Tip = TipPoNastavku(spremljena.NazivDatoteke);
+        await _db.SaveChangesAsync();
+
+        await _pohrana.ObrisiAsync(staraDatoteka);
+        return RezultatMaterijala.Ok;
+    }
+
     public async Task<RezultatMaterijala> ObrisiAsync(int materijalId, int vlasnikId)
     {
-        var materijal = await _db.Materijali
-            .Include(m => m.Projekt)
-            .FirstOrDefaultAsync(m => m.Id == materijalId && m.Projekt!.VlasnikId == vlasnikId);
-
+        var materijal = await MojAsync(materijalId, vlasnikId);
         if (materijal is null) return RezultatMaterijala.Problem("Materijal ne postoji ili nije tvoj.");
 
         if (materijal.Tip != TipMaterijala.Repozitorij)
@@ -95,6 +121,14 @@ public class MaterijaliServis : IMaterijaliProjekta
         await _db.SaveChangesAsync();
         return RezultatMaterijala.Ok;
     }
+
+    /// <summary>Materijal, ali samo ako projekt pripada trazitelju. Tudi materijal se ponasa kao da ne postoji.</summary>
+    private Task<DemoMaterijal?> MojAsync(int materijalId, int vlasnikId) =>
+        _db.Materijali
+            .Include(m => m.Projekt)
+            .FirstOrDefaultAsync(m => m.Id == materijalId
+                                   && m.Projekt!.VlasnikId == vlasnikId
+                                   && !m.Projekt!.JeObrisan);
 
     private async Task<int> SljedeciRedoslijedAsync(int projektId) =>
         await _db.Materijali.Where(m => m.ProjektId == projektId)

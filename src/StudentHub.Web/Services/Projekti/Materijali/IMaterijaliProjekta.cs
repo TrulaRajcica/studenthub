@@ -21,5 +21,12 @@ public interface IMaterijaliProjekta
 
     Task<RezultatMaterijala> DodajPoveznicuAsync(int projektId, int vlasnikId, string poveznica, string? opis);
 
+    /// <summary>
+    /// Zamjena postojece datoteke novom (TIM4-55, TIM4-75): stara datoteka se brise iz
+    /// pohrane, a zapis zadrzava svoje mjesto u redoslijedu. Poveznica se ne zamjenjuje.
+    /// </summary>
+    Task<RezultatMaterijala> ZamijeniDatotekuAsync(int materijalId, int vlasnikId,
+                                                   Stream sadrzaj, string naziv, long velicina);
+
     Task<RezultatMaterijala> ObrisiAsync(int materijalId, int vlasnikId);
 }

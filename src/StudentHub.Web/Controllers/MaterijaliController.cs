@@ -74,6 +74,28 @@ public class MaterijaliController : Controller
             : NatragSGreskom(projektId, rezultat.Greska!);
     }
 
+    // POST /Materijali/5/Zamijeni  (TIM4-55, TIM4-75)
+    [HttpPost("{materijalId:int}/Zamijeni")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(GranicaZahtjeva)]
+    [RequestFormLimits(MultipartBodyLengthLimit = GranicaZahtjeva)]
+    public async Task<IActionResult> Zamijeni(int materijalId, int projektId, IFormFile? datoteka)
+    {
+        if (_korisnik.Id is not int vlasnikId)
+            return RedirectToAction("Prijava", "Racun");
+
+        if (datoteka is null || datoteka.Length == 0)
+            return NatragSGreskom(projektId, "Odaberi novu datoteku prije zamjene.");
+
+        await using var tok = datoteka.OpenReadStream();
+        var rezultat = await _materijali.ZamijeniDatotekuAsync(
+            materijalId, vlasnikId, tok, datoteka.FileName, datoteka.Length);
+
+        return rezultat.Uspjeh
+            ? NatragSPorukom(projektId, $"Zamijenjeno: {datoteka.FileName}")
+            : NatragSGreskom(projektId, rezultat.Greska!);
+    }
+
     // POST /Materijali/5/Obrisi
     [HttpPost("{materijalId:int}/Obrisi")]
     [ValidateAntiForgeryToken]
