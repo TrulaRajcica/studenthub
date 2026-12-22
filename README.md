@@ -196,6 +196,39 @@ restore, build u `Release`, sve testove s mjerenjem pokrivenosti, provjeru da ne
 promjena modela, te objavljuje HTML izvještaj i `.trx` rezultate kao artifacte. Sažetak
 pokrivenosti ispiše se i na stranici samog builda.
 
+### Testovi modula 3 - suradnja, oglasi i feedback (TIM4-206)
+
+Modul 3 je pokriven u dva sloja, kako traže vježbe: jedinični testovi koriste dublere za
+ostale slojeve, integracijski ne koriste nijedan.
+
+| Datoteka | Vrsta | Što pokriva |
+|---|---|---|
+| `Integracija/PonudeControllerIntegracijskiTesti.cs` | integracijski | slanje i povlačenje ponude kroz pravi HTTP, uključujući već poslanu ponudu, zatvoren i popunjen oglas, ponudu na vlastiti projekt i tuđe povlačenje |
+| `Integracija/OglasiControllerIntegracijskiTesti.cs` | integracijski | objava oglasa, tuđi projekt, neobjavljena skica, nepoznata vještina |
+| `Integracija/FeedbackControllerIntegracijskiTesti.cs` | integracijski | objava, uređivanje, brisanje komentara i odgovori, uz provjeru soft deletea u bazi |
+| `FeedbackKontrolerTesti.cs`, `OglasiKontrolerTesti.cs` | jedinični (Moq) | kontroler sam: koga pita, kada servis uopće ne pozove i kamo vraća korisnika |
+| `PisanjeSDublerimaTesti.cs` | jedinični (Moq) | servisi s mockiranim pravilima: staje na prvom koje odbije, tada ništa ne sprema |
+| `PravilaModula3Testi.cs` | jedinični | svako pravilo zasebno, uključujući granice duljine do kojih servis ne stigne |
+| `KanaliObavijestiTesti.cs` | jedinični (ručni dubler) | dnevnički kanal i njegov obavjestavač, druga grana Factory Methoda |
+| `RubniSlucajeviServisaTesti.cs` | jedinični | obrambene grane servisa: nepostojeći kandidat, poruka `null`, prosjek nepostojećeg projekta |
+
+Dubleri po Meszarosu: Moq objekti su *mock* (provjerava se interakcija, npr.
+`Verify(..., Times.Never)`), `SnimacObavijesti` i `SnimacDnevnika` su *spy*, `TestBaza` je
+*fake*, a prazan skup pravila *dummy*.
+
+`PonudeController` se namjerno pokriva samo integracijski: `SlanjePonude` i `PovlacenjePonude`
+su konkretne klase s ne-virtualnim metodama, jer template metoda ne smije biti nadjačana.
+Moq ih zato ne može zamijeniti, a mijenjati dizajn zbog testa nije u redu.
+
+Pokrivenost modula 3 nakon ovoga: `PonudeController` i `OglasiController` 100 %,
+`FeedbackController` 97,3 %, svi servisi i pravila 100 % linija. Dvije klase
+(`ObradaPonude`, `PovlacenjePonude`) imaju 75 % grananja jer im je ostatak obrambena
+provjera koju referencijalni integritet baze čini nedostižnom.
+
+Testovi su provjereni i mutacijama: `OglasId <= 0` u `PonudeControlleru`, provjera statusa u
+`OglasMoraBitiOtvoren`, ponovno punjenje liste vještina u `OglasiControlleru` i provjera autora
+u `SamoAutorSmijeMijenjati`. Svaka izmjena obori barem jedan test, dakle testovi doista mogu pasti.
+
 ---
 
 ## Oblikovni obrasci

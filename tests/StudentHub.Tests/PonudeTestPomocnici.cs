@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using StudentHub.Web.Services.Suradnja.Ponude.Obavijesti;
 
@@ -48,4 +49,22 @@ internal sealed class SnimacObavijesti : ObavjestavacVlasnika
         BrojStvorenihKanala++;
         return new SnimacKanala(Poslano, KanalBacaGresku);
     }
+}
+
+/// <summary>
+/// Dnevnik koji nista ne ispisuje nego pamti formatirane zapise (TIM4-206).
+/// Rucno pisan jer se ILogger mockira tesko: prava metoda je genericki Log, a LogInformation
+/// je prosirenje nad njom, pa bi provjera kroz Moq bila nečitljiva.
+/// </summary>
+internal sealed class SnimacDnevnika<T> : ILogger<T>
+{
+    public List<string> Zapisi { get; } = new();
+
+    public IDisposable? BeginScope<TState>(TState stanje) where TState : notnull => null;
+
+    public bool IsEnabled(LogLevel razina) => true;
+
+    public void Log<TState>(LogLevel razina, EventId id, TState stanje, Exception? greska,
+                            Func<TState, Exception?, string> formatiraj) =>
+        Zapisi.Add(formatiraj(stanje, greska));
 }
