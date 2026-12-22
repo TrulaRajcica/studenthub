@@ -1,0 +1,74 @@
+name: CI
+
+# TIM4-207: build, testovi i mjerenje pokrivenosti na svaki push i svaki pull request.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-i-testovi:
+    name: Build i testovi
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Dohvati kod
+        uses: actions/checkout@v4
+
+      - name: Postavi .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Vrati pakete
+        run: dotnet restore StudentHub.slnx
+
+      - name: Prevedi
+        run: dotnet build StudentHub.slnx --configuration Release --no-restore
+
+      - name: Pokreni testove s mjerenjem pokrivenosti
+        run: |
+          dotnet test StudentHub.slnx \
+            --configuration Release \
+            --no-build \
+            --settings coverlet.runsettings \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ./rezultati-testova \
+            --logger "trx;LogFileName=testovi.trx"
+
+      - name: Provjeri migracije
+        run: |
+          dotnet tool install --global dotnet-ef
+          dotnet ef migrations has-pending-model-changes \
+            --project src/StudentHub.Web/StudentHub.Web.csproj \
+            --no-build --configuration Release
+
+      - name: Napravi HTML izvjestaj o pokrivenosti
+        if: always()
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator \
+            -reports:"./rezultati-testova/**/coverage.cobertura.xml" \
+            -targetdir:"./izvjestaj-pokrivenosti" \
+            -reporttypes:"Html;MarkdownSummaryGithub;TextSummary"
+
+      - name: Ispisi sazetak pokrivenosti
+        if: always()
+        run: cat ./izvjestaj-pokrivenosti/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Objavi HTML izvjestaj
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: izvjestaj-pokrivenosti
+          path: ./izvjestaj-pokrivenosti
+          retention-days: 30
+
+      - name: Objavi rezultate testova
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rezultati-testova
+          path: ./rezultati-testova/**/*.trx
+          retention-days: 30

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Postavke mjerenja pokrivenosti koda (TIM4-207).
+
+  Mjeri se samo kod koji smo sami napisali. Iz racuna izlaze:
+  - Migrations: generira ih EF Core alat, ima ih preko 15 000 redaka i umjetno dizu postotak
+  - Razor pogledi (.cshtml): prevode se u generirane klase koje se ne testiraju jedinicnim testovima
+  - automatska svojstva i kod koji je oznacen kao generiran
+
+  Program.cs i SeedData ostaju u mjerenju: pokrivaju ih integracijski testovi,
+  koji dizu cijelu aplikaciju kroz WebApplicationFactory.
+
+  Koristi se tako da se preda kao settings datoteka pri pokretanju testova
+  zajedno s kolektorom "XPlat Code Coverage" (vidi README).
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+
+          <!-- Filtri oblika [sklop]prostor.imena.Klasa, podrzavaju * -->
+          <Exclude>
+            [StudentHub.Web]StudentHub.Web.Migrations.*,
+            [StudentHub.Web]AspNetCoreGeneratedDocument.*,
+            [StudentHub.Web]StudentHub.Web.Views.*,
+            [StudentHub.Web]StudentHub.Web.Areas.*.Pages.*
+          </Exclude>
+
+          <ExcludeByFile>
+            **/Migrations/*.cs,
+            **/*.cshtml,
+            **/*.cshtml.cs
+          </ExcludeByFile>
+
+          <!--
+            Kod koji je izricito oznacen kao generiran ili izuzet iz mjerenja.
+            CompilerGeneratedAttribute se ovdje namjerno NE navodi: njime su oznaceni i
+            automati stanja async metoda, pa bi dio nasih async servisa i pravila ispao
+            iz mjerenja i lazno prikazivao 0 posto.
+          -->
+          <ExcludeByAttribute>
+            GeneratedCodeAttribute,
+            ExcludeFromCodeCoverageAttribute
+          </ExcludeByAttribute>
+
+          <SkipAutoProps>true</SkipAutoProps>
+          <UseSourceLink>true</UseSourceLink>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

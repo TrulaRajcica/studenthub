@@ -3,6 +3,8 @@
 Projektni zadatak iz kolegija Programsko inženjerstvo.
 Tim: Bruno Bebek · Tin Ramić · Kristijan Horvatić
 
+[![CI](https://github.com/TrulaRajcica/studenthub/actions/workflows/ci.yml/badge.svg)](https://github.com/TrulaRajcica/studenthub/actions/workflows/ci.yml)
+
 **Aplikacija je dostupna na:** https://studenthub-qurl.onrender.com
 
 Demo prijava: `ana@algebra.hr` / `Test123!`
@@ -152,11 +154,47 @@ dotnet run --project src/StudentHub.Web
 
 ---
 
-## Testovi
+## Testovi i pokrivenost koda
+
+Svi testovi:
 
 ```bash
 dotnet test
 ```
+
+Testovi s mjerenjem pokrivenosti:
+
+```bash
+dotnet test --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory ./rezultati-testova
+```
+
+> Projekt koristi **xUnit 2.9.3 + coverlet.collector**, pa se pokrivenost mjeri kolektorom
+> `XPlat Code Coverage`. Prekidač `dotnet test --coverage` radi samo na Microsoft.Testing.Platformu
+> i kod nas ne postoji.
+
+`coverlet.runsettings` iz mjerenja izbacuje generirane migracije i Razor poglede. Bez toga
+postotak izgleda puno bolje nego što jest, jer same migracije nose preko 15 000 redaka.
+
+### HTML izvještaj
+
+```bash
+dotnet tool install --global dotnet-reportgenerator-globaltool
+```
+
+```bash
+reportgenerator -reports:"./rezultati-testova/**/coverage.cobertura.xml" -targetdir:"./izvjestaj-pokrivenosti" -reporttypes:"Html;TextSummary"
+```
+
+Izvještaj se zatim otvori iz `izvjestaj-pokrivenosti/index.html`. Isti izvještaj nastaje i na
+svakom CI buildu, pa se može preuzeti iz GitHub Actionsa (artifact `izvjestaj-pokrivenosti`),
+bez pokretanja ičega lokalno.
+
+### CI/CD
+
+`.github/workflows/ci.yml` se pokreće na svaki push u `main` i na svaki pull request. Radi
+restore, build u `Release`, sve testove s mjerenjem pokrivenosti, provjeru da nema nemigriranih
+promjena modela, te objavljuje HTML izvještaj i `.trx` rezultate kao artifacte. Sažetak
+pokrivenosti ispiše se i na stranici samog builda.
 
 ---
 

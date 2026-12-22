@@ -23,3 +23,9 @@ appsettings.Local.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Rezultati testova i izvjestaji o pokrivenosti (nastaju lokalno i na CI-u)
+rezultati-testova/
+izvjestaj-pokrivenosti/
+TestResults/
+coverage.cobertura.xml

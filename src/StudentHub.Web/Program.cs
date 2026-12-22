@@ -304,3 +304,10 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+/// <summary>
+/// Vidljiv ulaz u aplikaciju za integracijske testove (TIM4-205).
+/// WebApplicationFactory&lt;Program&gt; podize ovu istu aplikaciju, sa svim pravim servisima,
+/// pa testovi prolaze kroz stvarni cjevovod: usmjeravanje, prijavu, kontrolere i bazu.
+/// </summary>
+public partial class Program { }
