@@ -18,6 +18,34 @@ public class ProjektiControllerIntegracijskiTesti : IClassFixture<StudentHubApli
     private Task<int> ProjektIdAsync(string naziv = "Sustav za rezervaciju dvorana") =>
         _aplikacija.UBaziAsync(db => db.Projekti.Where(p => p.Naziv == naziv).Select(p => p.Id).FirstAsync());
 
+    /// <summary>
+    /// Stvara projekt kroz pravi obrazac i vraca njegov id.
+    /// Test koji trajno mijenja projekt mora raditi sa svojim, a ne sa seedanim:
+    /// klasa dijeli jednu bazu, pa bi inace rezultat ovisio o redoslijedu izvodenja.
+    /// </summary>
+    private async Task<int> StvoriProjektAsync(HttpClient klijent, string naziv, bool objavi)
+    {
+        var token = await StudentHubAplikacija.TokenAsync(klijent, "/Projekti/Novi");
+        var kategorijaId = await _aplikacija.UBaziAsync(db => db.Kategorije.Select(k => k.Id).FirstAsync());
+
+        var odgovor = await klijent.PostAsync("/Projekti/Novi", StudentHubAplikacija.Obrazac(new()
+        {
+            ["Naziv"] = naziv,
+            ["Opis"] = "Projekt nastao kroz integracijski test.",
+            ["KategorijaId"] = kategorijaId.ToString(),
+            ["Objavi"] = objavi ? "true" : "false",
+            ["__RequestVerificationToken"] = token
+        }));
+
+        Assert.Equal(HttpStatusCode.Found, odgovor.StatusCode);
+
+        return await _aplikacija.UBaziAsync(db =>
+            db.Projekti.Where(p => p.Naziv == naziv).Select(p => p.Id).FirstAsync());
+    }
+
+    private Task<int> SkicaAsync(HttpClient klijent, string naziv) =>
+        StvoriProjektAsync(klijent, naziv, objavi: false);
+
     // ---------- javni dio ----------
 
     [Fact]
@@ -36,12 +64,14 @@ public class ProjektiControllerIntegracijskiTesti : IClassFixture<StudentHubApli
     [Fact]
     public async Task Popis_projekata_ne_prikazuje_neobjavljene()
     {
-        var klijent = _aplikacija.StvoriKlijenta();
+        // vlastita skica, da test ne ovisi o tome sto su drugi testovi napravili sa seedanima
+        var vlasnik = await _aplikacija.PrijavljenKlijentAsync();
+        var naziv = $"Skica koja se ne vidi {Guid.NewGuid():N}";
+        await SkicaAsync(vlasnik, naziv);
 
-        var html = await klijent.GetStringAsync("/Projekti");
+        var html = await _aplikacija.StvoriKlijenta().GetStringAsync("/Projekti");
 
-        // "Prototip chat aplikacije" je u seedu skica
-        Assert.DoesNotContain("Prototip chat aplikacije", html);
+        Assert.DoesNotContain(naziv, html);
     }
 
     [Fact]
@@ -368,7 +398,10 @@ public class ProjektiControllerIntegracijskiTesti : IClassFixture<StudentHubApli
     public async Task Vlasnik_objavljuje_svoju_skicu()
     {
         var klijent = await _aplikacija.PrijavljenKlijentAsync(StudentHubAplikacija.IvanovEmail);
-        var id = await ProjektIdAsync("Prototip chat aplikacije");   // Ivanova skica iz seeda
+
+        // vlastita skica samo za ovaj test: objavljivanje seedane skice trajno bi
+        // promijenilo stanje baze koju dijeli cijela klasa i srusilo druge testove
+        var id = await SkicaAsync(klijent, $"Skica za objavu {Guid.NewGuid():N}");
 
         var token = await StudentHubAplikacija.TokenAsync(klijent, "/Projekti/MojiProjekti");
 
@@ -394,21 +427,7 @@ public class ProjektiControllerIntegracijskiTesti : IClassFixture<StudentHubApli
         var klijent = await _aplikacija.PrijavljenKlijentAsync();
 
         // vlastiti projekt samo za ovaj test, da ne pokvari ostale
-        var naziv = $"Projekt za brisanje {Guid.NewGuid():N}";
-        var kategorijaId = await _aplikacija.UBaziAsync(db => db.Kategorije.Select(k => k.Id).FirstAsync());
-
-        var tokenUnosa = await StudentHubAplikacija.TokenAsync(klijent, "/Projekti/Novi");
-        await klijent.PostAsync("/Projekti/Novi", StudentHubAplikacija.Obrazac(new()
-        {
-            ["Naziv"] = naziv,
-            ["Opis"] = "Nastao da bi bio obrisan.",
-            ["KategorijaId"] = kategorijaId.ToString(),
-            ["Objavi"] = "true",
-            ["__RequestVerificationToken"] = tokenUnosa
-        }));
-
-        var id = await _aplikacija.UBaziAsync(db =>
-            db.Projekti.Where(p => p.Naziv == naziv).Select(p => p.Id).FirstAsync());
+        var id = await StvoriProjektAsync(klijent, $"Projekt za brisanje {Guid.NewGuid():N}", objavi: true);
 
         var token = await StudentHubAplikacija.TokenAsync(klijent, "/Projekti/MojiProjekti");
         var odgovor = await klijent.PostAsync("/Projekti/Obrisi", StudentHubAplikacija.Obrazac(new()

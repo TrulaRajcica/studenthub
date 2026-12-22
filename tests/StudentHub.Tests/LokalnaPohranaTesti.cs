@@ -148,7 +148,7 @@ public sealed class LokalnaPohranaTesti : IDisposable
     }
 
     [Fact]
-    public async Task ObrisiAsync_ne_izlazi_izvan_wwwroota()
+    public async Task ObrisiAsync_ne_izlazi_izvan_wwwroota_preko_dvije_tocke()
     {
         // datoteka izvan wwwroota: pokusaj brisanja preko ".." mora je ostaviti netaknutom
         var izvan = Path.Combine(Path.GetTempPath(), $"studenthub-izvan-{Guid.NewGuid():N}.txt");
@@ -164,6 +164,30 @@ public sealed class LokalnaPohranaTesti : IDisposable
         finally
         {
             if (File.Exists(izvan)) File.Delete(izvan);
+        }
+    }
+
+    [Fact]
+    public async Task ObrisiAsync_ne_dira_susjednu_mapu_istog_prefiksa()
+    {
+        // Mapa "<wwwroot>-backup" pocinje istim nizom znakova kao i sam wwwroot,
+        // pa bi je usporedba bez zavrsnog separatora prihvatila kao da je unutra.
+        var susjedna = _wwwroot + "-backup";
+        Directory.CreateDirectory(susjedna);
+
+        var tuda = Path.Combine(susjedna, "tajna.txt");
+        await File.WriteAllTextAsync(tuda, "ne diraj");
+
+        try
+        {
+            var naziv = Path.GetFileName(susjedna);
+            await _pohrana.ObrisiAsync($"/../{naziv}/tajna.txt");
+
+            Assert.True(File.Exists(tuda));
+        }
+        finally
+        {
+            if (Directory.Exists(susjedna)) Directory.Delete(susjedna, recursive: true);
         }
     }
 

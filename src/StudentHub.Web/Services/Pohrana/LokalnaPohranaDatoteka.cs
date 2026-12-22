@@ -41,7 +41,13 @@ public class LokalnaPohranaDatoteka : IPohranaDatoteka
         var relativno = url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
         var putanja = Path.GetFullPath(Path.Combine(_okolina.WebRootPath, relativno));
 
-        if (!putanja.StartsWith(_okolina.WebRootPath, StringComparison.Ordinal))
+        // Korijen mora zavrsavati separatorom: bez njega bi golo StartsWith propustilo
+        // susjednu mapu istog prefiksa (npr. wwwroot-backup pokraj wwwroota).
+        var korijen = Path.GetFullPath(_okolina.WebRootPath);
+        if (!korijen.EndsWith(Path.DirectorySeparatorChar))
+            korijen += Path.DirectorySeparatorChar;
+
+        if (!putanja.StartsWith(korijen, StringComparison.Ordinal))
         {
             _log.LogWarning("Pokusaj brisanja izvan wwwroot: {Url}", url);
             return Task.CompletedTask;
