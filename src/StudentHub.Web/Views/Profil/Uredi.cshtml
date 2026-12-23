@@ -2,7 +2,7 @@
 @model UrediProfilViewModel
 @{
     ViewData["Title"] = "Uredi profil";
-    var inicijali = ((Model.Ime.Length > 0 ? Model.Ime[..1] : "") + (Model.Prezime.Length > 0 ? Model.Prezime[..1] : "")).ToUpperInvariant();
+    var inicijali = ((Model.Ime?.Length > 0 ? Model.Ime[..1] : "") + (Model.Prezime?.Length > 0 ? Model.Prezime[..1] : "")).ToUpperInvariant();
 }
 
 <div class="row justify-content-center">
